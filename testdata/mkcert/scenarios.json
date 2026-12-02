@@ -1,0 +1,708 @@
+[
+ {
+  "name": "usage",
+  "env": {},
+  "steps": [
+   {
+    "run": []
+   }
+  ]
+ },
+ {
+  "name": "help",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-help"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "caroot",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-CAROOT"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "caroot-install",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-install",
+     "-CAROOT"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "install-uninstall",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-install",
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-ecdsa",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-csr",
+     "x.csr",
+     "-ecdsa"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-args",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-csr",
+     "x.csr",
+     "a.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bad-flag",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-nope"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "no-hosts",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-client"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "hosts",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "example.com",
+     "localhost",
+     "127.0.0.1",
+     "::1",
+     "me@example.org",
+     "https://u.example/x"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "second-run",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "a.example"
+    ]
+   },
+   {
+    "run": [
+     "b.example",
+     "10.0.0.1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wildcards",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "*.example.it",
+     "*.example",
+     "*.a.b.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "unicode",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "пример.рф",
+     "bücher.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "invalid-space",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "a b"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "invalid-dash",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-"
+    ]
+   },
+   {
+    "run": [
+     "a_b.example",
+     "_x"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "invalid-idna",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "xn--zz.example"
+    ]
+   },
+   {
+    "run": [
+     "a..b"
+    ]
+   },
+   {
+    "run": [
+     "xn--a.example",
+     "a‍b"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ecdsa",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-ecdsa",
+     "e.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "client",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-client",
+     "c.example",
+     "c@example.org"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "client-email-only",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-client",
+     "only@example.org"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "same-file",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-cert-file",
+     "both.pem",
+     "-key-file",
+     "both.pem",
+     "s.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "custom-files",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-cert-file",
+     "out/c.pem",
+     "-key-file",
+     "out/k.pem",
+     "s.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "pkcs12",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-pkcs12",
+     "p.example",
+     "q.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "p12-file",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-pkcs12",
+     "-p12-file",
+     "bundle.p12",
+     "p.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "missing-dir",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "-cert-file",
+     "nodir/c.pem",
+     "m.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-san",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "openssl req -new -newkey rsa:2048 -nodes -keyout csr-key.pem -out req.csr -subj \"/CN=csr.example\" -addext \"subjectAltName=DNS:csr.example,DNS:www.csr.example,IP:127.0.0.1,email:a@csr.example\" 2>/dev/null && rm csr-key.pem"
+   },
+   {
+    "run": [
+     "-csr",
+     "req.csr"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-cn-only",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout csr-key.pem -out req.csr -subj \"/CN=cn.example/O=Org\" 2>/dev/null && rm csr-key.pem"
+   },
+   {
+    "run": [
+     "-csr",
+     "req.csr",
+     "-cert-file",
+     "cn.pem"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-missing",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "run": [
+     "-csr",
+     "nope.csr"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-garbage",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "echo hello > g.csr"
+   },
+   {
+    "run": [
+     "-csr",
+     "g.csr"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "csr-wrong-type",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "cp \"$CAROOT/rootCA.pem\" w.csr"
+   },
+   {
+    "run": [
+     "-csr",
+     "w.csr"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "keyless",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "chmod u+w \"$CAROOT/rootCA-key.pem\" && rm \"$CAROOT/rootCA-key.pem\""
+   },
+   {
+    "run": [
+     "y.example"
+    ]
+   },
+   {
+    "run": [
+     "-csr",
+     "any.csr"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bad-ca-cert",
+  "env": {},
+  "steps": [
+   {
+    "shell": "mkdir -p \"$CAROOT\" && echo junk > \"$CAROOT/rootCA.pem\""
+   },
+   {
+    "run": [
+     "x.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bad-ca-key",
+  "env": {},
+  "steps": [
+   {
+    "run": [
+     "x.example"
+    ]
+   },
+   {
+    "shell": "chmod u+w \"$CAROOT/rootCA-key.pem\" && echo junk > \"$CAROOT/rootCA-key.pem\""
+   },
+   {
+    "run": [
+     "y.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "java-no-keytool",
+  "env": {
+   "TRUST_STORES": "java",
+   "JAVA_HOME": "$TMP/java"
+  },
+  "steps": [
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   },
+   {
+    "run": [
+     "j.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nss-no-certutil",
+  "env": {
+   "TRUST_STORES": "nss"
+  },
+  "steps": [
+   {
+    "shell": "mkdir -p \"$HOME/.pki/nssdb\" && touch \"$HOME/.pki/nssdb/cert9.db\""
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "n.example"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nss-no-db",
+  "env": {
+   "TRUST_STORES": "nss"
+  },
+  "steps": [
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "trust-stores-none",
+  "env": {
+   "TRUST_STORES": "none"
+  },
+  "steps": [
+   {
+    "run": [
+     "-install",
+     "t.example"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "java-fake-keytool",
+  "env": {
+   "TRUST_STORES": "java",
+   "JAVA_HOME": "$TMP/java"
+  },
+  "steps": [
+   {
+    "shell": "openssl=\"$(command -v openssl)\"; mkdir -p \"$TMP/java/bin\" \"$TMP/java/lib/security\" \"$TMP/java/imported\" && : > \"$TMP/java/lib/security/cacerts\" && cat > \"$TMP/java/bin/keytool\" <<EOS\n#!/bin/bash\n# A stand-in for keytool: -list prints the SHA-256 fingerprints of the imported certificates\n# (bash builtins and absolute paths only: mkcert runs it with an empty PATH; a deleted entry\n# is an empty file).\nstore=\"$TMP/java/imported\"\ncase \"\\$1\" in\n-list) for f in \"\\$store\"/*; do [ -s \"\\$f\" ] && while IFS= read -r l; do echo \"\\$l\"; done < \"\\$f\"; done; echo \"Keystore type: JKS\" ;;\n-importcert) shift; while [ \\$# -gt 0 ]; do case \"\\$1\" in -file) file=\"\\$2\"; shift;; -alias) alias=\"\\$2\"; shift;; esac; shift; done\n  \"$openssl\" x509 -in \"\\$file\" -noout -fingerprint -sha256 > \"\\$store/\\${alias// /_}\"; echo \"Certificate was added to keystore\" ;;\n-delete) shift; while [ \\$# -gt 0 ]; do case \"\\$1\" in -alias) alias=\"\\$2\"; shift;; esac; shift; done\n  if [ -s \"\\$store/\\${alias// /_}\" ]; then : > \"\\$store/\\${alias// /_}\"; else echo \"keytool error: java.lang.Exception: Alias <\\$alias> does not exist\"; exit 1; fi ;;\nesac\nEOS\nchmod +x \"$TMP/java/bin/keytool\""
+   },
+   {
+    "run": [
+     "j.example"
+    ]
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "j.example"
+    ]
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   },
+   {
+    "run": [
+     "k.example"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nss-fake-certutil",
+  "env": {
+   "TRUST_STORES": "nss"
+  },
+  "steps": [
+   {
+    "shell": "cat > \"$TMP/bin/certutil\" <<'EOS'\n#!/bin/bash\n# A stand-in for NSS certutil: -A imports, -V verifies, -D deletes (a marker file holding 1\n# while the certificate is in; bash builtins only: mkcert runs it with an empty PATH).\nop=\"$1\"; shift\nwhile [ $# -gt 0 ]; do case \"$1\" in -d) db=\"${2#*:}\"; shift;; -n) name=\"$2\"; shift;; esac; shift; done\nmarker=\"$db/mkcert-test-${name// /_}\"\ncase \"$op\" in\n-A) echo 1 > \"$marker\" ;;\n-V) [ -s \"$marker\" ] || { echo \"certutil: could not find certificate named \\\"$name\\\"\"; exit 255; } ;;\n-D) : > \"$marker\" ;;\nesac\nEOS\nchmod +x \"$TMP/bin/certutil\" && mkdir -p \"$HOME/.pki/nssdb\" && : > \"$HOME/.pki/nssdb/cert9.db\""
+   },
+   {
+    "run": [
+     "n.example"
+    ]
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nss-help",
+  "env": {
+   "TRUST_STORES": "nss"
+  },
+  "steps": [
+   {
+    "shell": "printf \"#!/bin/sh\\n\" > \"$TMP/bin/apt\" && chmod +x \"$TMP/bin/apt\" && mkdir -p \"$HOME/.pki/nssdb\" && touch \"$HOME/.pki/nssdb/cert8.db\""
+   },
+   {
+    "run": [
+     "h.example"
+    ]
+   },
+   {
+    "run": [
+     "-install"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nss-help-certutil",
+  "env": {
+   "TRUST_STORES": "nss,java"
+  },
+  "steps": [
+   {
+    "shell": "cat > \"$TMP/bin/certutil\" <<'EOS'\n#!/bin/bash\n# A stand-in for NSS certutil: -A imports, -V verifies, -D deletes (a marker file holding 1\n# while the certificate is in; bash builtins only: mkcert runs it with an empty PATH).\nop=\"$1\"; shift\nwhile [ $# -gt 0 ]; do case \"$1\" in -d) db=\"${2#*:}\"; shift;; -n) name=\"$2\"; shift;; esac; shift; done\nmarker=\"$db/mkcert-test-${name// /_}\"\ncase \"$op\" in\n-A) echo 1 > \"$marker\" ;;\n-V) [ -s \"$marker\" ] || { echo \"certutil: could not find certificate named \\\"$name\\\"\"; exit 255; } ;;\n-D) : > \"$marker\" ;;\nesac\nEOS\nchmod +x \"$TMP/bin/certutil\" && mkdir -p \"$HOME/.pki/nssdb\" && : > \"$HOME/.pki/nssdb/cert9.db\""
+   },
+   {
+    "shell": "printf \"#!/bin/sh\\n\" > \"$TMP/bin/apt\" && chmod +x \"$TMP/bin/apt\""
+   },
+   {
+    "run": [
+     "h.example"
+    ]
+   },
+   {
+    "run": [
+     "-install",
+     "i.example"
+    ]
+   },
+   {
+    "run": [
+     "h.example"
+    ]
+   },
+   {
+    "run": [
+     "-uninstall"
+    ]
+   }
+  ]
+ }
+]

@@ -17,7 +17,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,12 +31,19 @@ import (
 	"mock/toxiproxy"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:], os.Stdout, os.Stderr); err != nil {
+		var fatal *certFatal
+		if errors.As(err, &fatal) { // mkcert's own error output
+			if fatal.msg != "" {
+				fmt.Fprintln(os.Stderr, fatal.msg)
+			}
+			os.Exit(fatal.exitCode())
+		}
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -49,6 +55,7 @@ Commands:
   serve <document>   mock an OpenAPI document or a Postman collection (prism mock)
   postman <collection>  mock a Postman collection's examples as a Postman mock server
   convert <document> convert an OpenAPI/Swagger document or a preset to a Postman collection
+  cert [options] [hosts]  make locally-trusted development certificates (mkcert)
   oauth2 [options]   run an OAuth 2 / OpenID Connect server (oauth2-mock-server)
   toxiproxy [options] run a Toxiproxy server: TCP proxies with network failures
   stripe [options]   mock the Stripe API (stripe-mock's options)
@@ -58,7 +65,8 @@ Commands:
                      options), or Google sign-in: signin
   version            print the version
 
-Run "mock serve --help" for the options of serve.
+Run "mock serve --help" for the options of serve. serve, postman, openai and google
+serve HTTPS with --https (a certificate from the local CA of mock cert) or --cert/--key.
 `
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -73,6 +81,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return postmanCommand(ctx, args[1:], stdout, stderr)
 	case "convert":
 		return convertCommand(ctx, args[1:], stdout, stderr)
+	case "cert":
+		return certCommand(args[1:], stdout, stderr)
 	case "openai":
 		return openaiCommand(ctx, args[1:], stdout, stderr)
 	case "google":
@@ -108,6 +118,7 @@ type serveFlags struct {
 	fillProperties string
 	multiprocess   bool
 	verboseLevel   string
+	tls            tlsFlags
 }
 
 func parseServe(args []string, stderr io.Writer) (*serveFlags, string, error) {
@@ -141,6 +152,8 @@ func parseMockFlags(name, usage string, args []string, stderr io.Writer) (*serve
 	fs.BoolVar(&f.multiprocess, "m", false, "shorthand for --multiprocess")
 	fs.StringVar(&f.verboseLevel, "verboseLevel", "info", "log level: info, or silent")
 	fs.StringVar(&f.verboseLevel, "v", "info", "shorthand for --verboseLevel")
+	f.tls.register(fs)
+	f.tls.logWriter = stderr
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: "+usage)
 		fs.PrintDefaults()
@@ -281,16 +294,15 @@ func googleCommand(ctx context.Context, args []string, stdout, stderr io.Writer)
 // runSignIn serves Google sign-in (google.SignIn) with its endpoints at the server's
 // address.
 func runSignIn(ctx context.Context, f *serveFlags, logf func(string, ...any)) error {
-	ln, err := net.Listen("tcp", net.JoinHostPort(f.host, strconv.Itoa(f.port)))
+	ln, base, err := f.tls.listen(f.host, f.port, logf)
 	if err != nil {
 		return err
 	}
-	base := "http://" + ln.Addr().String()
 	s := google.NewSignIn(google.SignInOptions{BaseURL: base})
 	for _, p := range []string{"/.well-known/openid-configuration", "/o/oauth2/v2/auth", "/token", "/device/code", "/tokeninfo", "/revoke", "/v1/userinfo", "/oauth2/v2/userinfo", "/oauth2/v3/certs", "/oauth2/v1/certs"} {
 		logf("[CLI] info      %s%s", base, p)
 	}
-	return serveListener(ctx, ln, s, logf)
+	return serveListener(ctx, ln, base, s, logf)
 }
 
 // runMock serves m as prism mock does, until ctx is done.
@@ -301,11 +313,11 @@ func runMock(ctx context.Context, f *serveFlags, m *openapi.Mock, logf func(stri
 // runHandler serves h as prism mock serves a document whose operations are ops (under
 // prefix), until ctx is done.
 func runHandler(ctx context.Context, f *serveFlags, m http.Handler, ops []*openapi.Operation, prefix string, logf func(string, ...any)) error {
-	ln, err := net.Listen("tcp", net.JoinHostPort(f.host, strconv.Itoa(f.port)))
+	ln, addr, err := f.tls.listen(f.host, f.port, logf)
 	if err != nil {
 		return err
 	}
-	base := "http://" + ln.Addr().String() + strings.TrimSuffix(prefix, "/")
+	base := addr + strings.TrimSuffix(prefix, "/")
 	lines := make([]string, 0, len(ops))
 	for _, op := range ops {
 		lines = append(lines, fmt.Sprintf("[CLI] info      %-10s %s%s", strings.ToUpper(op.Method), base, op.Path))
@@ -313,12 +325,13 @@ func runHandler(ctx context.Context, f *serveFlags, m http.Handler, ops []*opena
 	for _, l := range lines {
 		logf("%s", l)
 	}
-	return serveListener(ctx, ln, m, logf)
+	return serveListener(ctx, ln, addr, m, logf)
 }
 
-// serveListener serves h on ln, logging each request, until ctx is done.
-func serveListener(ctx context.Context, ln net.Listener, m http.Handler, logf func(string, ...any)) error {
-	logf("[CLI] start     mock is listening on %s", "http://"+ln.Addr().String())
+// serveListener serves h on ln (whose base URL is base), logging each request, until ctx is
+// done.
+func serveListener(ctx context.Context, ln net.Listener, base string, m http.Handler, logf func(string, ...any)) error {
+	logf("[CLI] start     mock is listening on %s", base)
 
 	srv := &http.Server{
 		Handler: logRequests(m, logf),

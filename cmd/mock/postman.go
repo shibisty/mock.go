@@ -6,9 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net"
 	"os"
-	"strconv"
 	"strings"
 
 	"mock/postman"
@@ -35,6 +33,8 @@ func postmanCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	seed := fs.String("seed", "", "seed for dynamic variables ({{$randomFullName}} ...), so they repeat from run to run")
 	verbose := fs.String("verboseLevel", "info", "log level: info, or silent")
 	fs.StringVar(verbose, "v", "info", "shorthand for --verboseLevel")
+	tlsOpts := tlsFlags{logWriter: stderr}
+	tlsOpts.register(fs)
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: mock postman [options] <collection>")
 		fs.PrintDefaults()
@@ -82,14 +82,14 @@ func postmanCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return err
 	}
-	ln, err := net.Listen("tcp", net.JoinHostPort(*host, strconv.Itoa(*port)))
+	ln, base, err := tlsOpts.listen(*host, *port, logf)
 	if err != nil {
 		return err
 	}
 	for _, e := range m.Examples() {
 		logf("[CLI] info      %s", e)
 	}
-	return serveListener(ctx, ln, m, logf)
+	return serveListener(ctx, ln, base, m, logf)
 }
 
 // parseInterspersed parses flags that may come before or after the positional arguments.

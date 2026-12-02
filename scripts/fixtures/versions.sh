@@ -25,3 +25,4 @@ GOOGLE_API_GO_CLIENT_VERSION=v0.317.0 # github.com/googleapis/google-api-go-clie
 OPENAPI_TO_POSTMAN_VERSION=6.4.5 # npm openapi-to-postmanv2 (Postman's OpenAPI importer); git tag v6.4.5 for its test data
 POSTMAN_COLLECTION_VERSION=5.3.1 # npm postman-collection (Postman's Collection SDK); git tag v5.3.1 for its fixtures
 SEEDRANDOM_VERSION=3.0.5 # npm seedrandom: the random sequence the openapi-to-postman recording seeds
+MKCERT_VERSION=v1.4.4 # github.com/FiloSottile/mkcert: the HTTPS certificates (mock cert, mock/tlscert)

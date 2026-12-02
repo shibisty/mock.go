@@ -44,6 +44,14 @@ Ported code, by origin:
 - swagger2openapi 7.0.8, reftools, oas-schema-walker, oas-kit-common — Copyright (c) 2016
   Mermade Software (Mike Ralphson), BSD 3-Clause License
   (third_party/swagger2openapi.LICENSE): Swagger 2.0 conversion in postman/internal/o2p.
+- mkcert v1.4.4 (https://github.com/FiloSottile/mkcert) — Copyright (c) 2018 The mkcert
+  Authors (Google LLC, Adam Shannon, Chad Retz, Travis Campbell, Carl Henrik Lunde), BSD
+  3-Clause License (third_party/mkcert.LICENSE): tlscert and the `mock cert` command
+  (cmd/mock/cert.go).
+- go-pkcs12 (software.sslmate.com/src/go-pkcs12) — Copyright (c) 2015, 2018, 2019 Opsmate,
+  Inc. and The Go Authors, BSD 3-Clause; howett.net/plist — Copyright (c) 2013 Dustin L.
+  Howett, BSD-style; golang.org/x/net — The Go Authors, BSD 3-Clause: dependencies of
+  tlscert.
 - js-yaml — Copyright (C) 2011-2015 by Vitaly Puzrin, MIT: the YAML scalar and error rules
   in postman/internal/o2p/yaml.go.
 - xml-js — Copyright (c) 2016-2017 Yousuf Almarzooqi, MIT: js2xml in

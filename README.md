@@ -23,16 +23,18 @@ behaviour the provider documents: its error format, OAuth 2.0 sign-in, rate-limi
 Presets are stateless, as the mock servers they port: build state on top with `mock/data`.
 A seed makes generated answers repeat from run to run.
 
-> **Status: 0.2.0.** The MSW and Prism cores, shared provider behaviour (state, OAuth 2.0,
+> **Status: 0.3.0.** The MSW and Prism cores, shared provider behaviour (state, OAuth 2.0,
 > Google conventions, network failures, rate limits), the first wave of presets — Stripe,
-> OpenAI, GitHub, Google APIs and Google sign-in — and Postman (OpenAPI → collection,
-> collections mocked as a Postman mock server) are done. The desktop and mobile app,
-> Gemini and the next waves are to come; see [the plan](#plan).
+> OpenAI, GitHub, Google APIs and Google sign-in — Postman (OpenAPI → collection,
+> collections mocked as a Postman mock server) and HTTPS (mkcert's local CA) are done. The
+> desktop and mobile app is [Mock Studio](https://github.com/shibisty/mock.go-gui); Gemini
+> and the next waves are to come; see [the plan](#plan).
 
 | Command | What it serves |
 |---|---|
 | `mock serve <document>` | an OpenAPI 2.0/3.x document or a Postman collection, as `prism mock` |
 | `mock postman <collection>` | a Postman collection's saved examples, as a Postman mock server |
+| `mock cert [hosts]` | locally-trusted development certificates and the local CA (mkcert: `-install`, `-uninstall`, `-CAROOT`, `-ecdsa`, `-client`, `-pkcs12`, `-csr`) |
 | `mock convert <document>` | an OpenAPI/Swagger document or a preset (`openai`, `stripe`, `google:<api>`) converted to a Postman collection |
 | `mock stripe` | the Stripe API (stripe-mock's options) |
 | `mock openai` | the OpenAI API (`prism mock`'s options) |
@@ -609,6 +611,44 @@ but not against Postman's service):
   like an unknown variable;
 - CORS: the request's `Origin` (or `*`) is allowed, preflight requests get 204.
 
+## HTTPS
+
+`mock/tlscert` is a port of [mkcert](https://github.com/FiloSottile/mkcert) v1.4.4: a local
+certificate authority (CAROOT: `rootCA.pem` and `rootCA-key.pem`, created on first use) that
+issues certificates for host names, IP addresses, e-mail addresses and URIs, and that
+`Install` adds to the system trust store (macOS keychain, Windows root store, the Linux
+distribution's store), to NSS (Firefox; Chrome on Linux) and to Java's cacerts. The layout
+and the certificates are mkcert's, and the default CAROOT is mkcert's: a CA made and
+trusted with mkcert serves mock's HTTPS mocks, and the other way round.
+
+```sh
+mock cert -install                 # once: trust the local CA (may ask for sudo)
+mock serve --https petstore.yaml   # https://127.0.0.1:4010, a certificate for localhost, 127.0.0.1 and ::1
+mock postman --cert c.pem --key k.pem api.postman_collection.json
+mock cert example.test localhost   # example.test+1.pem and example.test+1-key.pem
+```
+
+`serve`, `postman`, `openai` and `google` take `--https` (a certificate from the local CA,
+issued at start-up for localhost, 127.0.0.1, ::1 and `--host`) or `--cert`/`--key`. In Go:
+
+```go
+ca, err := tlscert.Load(tlscert.DefaultRoot(), tlscert.LoadOptions{})
+cfg, err := ca.ServerConfig(tlscert.ServerHosts("127.0.0.1")...)
+srv := &http.Server{Handler: m, TLSConfig: cfg}
+client := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: ca.Pool()}}}
+```
+
+`mock cert` is mkcert's command line; its messages say `mock cert` where mkcert's say
+`mkcert`. Checked against recordings of mkcert v1.4.4 (`scripts/fixtures/mkcert`): in 40
+scenarios — host names, IPs, e-mails, URIs, wildcards, IDNs, invalid names, `-ecdsa`,
+`-client`, `-pkcs12`, custom files, CSRs, a CA without its key, broken CA files, and
+`-install`/`-uninstall` with stand-ins for keytool and NSS certutil — the output, exit codes,
+files, modes and certificates (all fields but keys, serial numbers and dates) are the same.
+Installing into the real system store is not replayed (it needs root and changes the
+machine). Differences: errors are returned by the library instead of exiting; trust
+stores and tools are detected on each use instead of once at start-up; mkcert has no
+build for other systems, where the system store is left alone.
+
 ## Plan
 
 | Stage | Content |
@@ -620,6 +660,7 @@ but not against Postman's service):
 | 4 | Presets, first wave: Stripe (`mock/presets/stripe`), OpenAI (`mock/presets/openai`), GitHub (`mock/presets/github`), Google APIs and sign-in (`mock/presets/google`) — **done**; Gemini |
 | 5 | CLI for presets, documentation, release 0.1.0 — **done**; then Gemini and the next preset waves |
 | 6 | Postman (0.2.0): OpenAPI/Swagger → collection (openapi-to-postmanv2), the Collection SDK, collections mocked as a Postman mock server or by Prism, `mock postman`, `mock convert` — release 0.2.0 — **done**; then the desktop and mobile app (Fyne) |
+| 7 | HTTPS (0.3.0): mkcert's local CA and certificates (`mock/tlscert`, `mock cert`), `--https` for the serving commands — **done** |
 
 ### Presets
 
@@ -664,6 +705,7 @@ faker.js.
 | `testdata/postman/jsf-calls.jsonl.gz`, `jsf-cases.jsonl` | the converter's json-schema-faker calls (2645 harvested from conversions, 190 crafted) with their results |
 | `testdata/postman/merge-calls.jsonl.gz`, `merge-cases.jsonl` | json-schema-merge-allof 0.8.1 calls and results |
 | `testdata/postman/sdk.jsonl`, `sdk-corpus.jsonl` | postman-collection 5.3.1's `toJSON` of collections, URLs and query strings |
+| `testdata/mkcert/mkcert.jsonl` | mkcert v1.4.4 in the 40 scenarios of `scenarios.json`: output, exit codes, files, modes and a summary of every certificate and key (no keys, serial numbers or dates) |
 
 `testdata/*/SOURCE` names the exact versions. `TestMSWFixtures` and `TestPrismFixtures`
 keep a checklist: every recorded function and harness directory is listed as ported or

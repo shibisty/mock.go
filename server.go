@@ -431,10 +431,14 @@ func (s *Server) RoundTrip(r *http.Request) (*http.Response, error) {
 	select {
 	case res = <-done:
 	case <-r.Context().Done():
+	}
+	// A resolver that returns right after the abort makes both cases ready, and select
+	// picks one at random: the abort wins, as it does in MSW.
+	if err := r.Context().Err(); err != nil {
 		if h := active.Load(); h != nil {
 			h.runCleanups(requestID, s.logf)
 		}
-		return nil, r.Context().Err()
+		return nil, err
 	}
 	handler, resp, lookupErr := res.handler, res.resp, res.err
 	if lookupErr != nil {

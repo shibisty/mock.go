@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 — 2026-12-02
+
+### Added
+
+- `mock/tlscert`: a port of mkcert v1.4.4 — a local certificate authority in mkcert's
+  CAROOT layout (`Load`, `DefaultRoot`), certificates for host names, IPs, e-mails and URIs
+  (`Issue`, `IssueCSR`; PEM, PKCS #12, `tls.Certificate`), `ServerConfig` and `Pool` for HTTPS
+  servers and clients, and `Install`/`Uninstall`/`TrustNotes` for the system store, NSS and
+  Java. Checked against recordings of mkcert in 40 scenarios.
+- `mock cert`: mkcert's command line.
+- `--https`, `--cert` and `--key` for `mock serve`, `mock postman`, `mock openai` and
+  `mock google`.
+- Dependencies: golang.org/x/net (IDNA), howett.net/plist (macOS trust settings),
+  software.sslmate.com/src/go-pkcs12.
+
+### Fixed
+
+- A request aborted just as its resolver returned could be answered as matched; the abort
+  now always wins, as in MSW.
+
 ## 0.2.0 — 2026-12-02
 
 ### Added
