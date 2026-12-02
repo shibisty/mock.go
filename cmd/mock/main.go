@@ -32,7 +32,7 @@ import (
 	"mock/toxiproxy"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -47,6 +47,8 @@ const usage = `Usage: mock <command> [options]
 
 Commands:
   serve <document>   mock an OpenAPI document or a Postman collection (prism mock)
+  postman <collection>  mock a Postman collection's examples as a Postman mock server
+  convert <document> convert an OpenAPI/Swagger document or a preset to a Postman collection
   oauth2 [options]   run an OAuth 2 / OpenID Connect server (oauth2-mock-server)
   toxiproxy [options] run a Toxiproxy server: TCP proxies with network failures
   stripe [options]   mock the Stripe API (stripe-mock's options)
@@ -67,6 +69,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	switch args[0] {
 	case "serve", "mock":
 		return serve(ctx, args[1:], stdout, stderr)
+	case "postman":
+		return postmanCommand(ctx, args[1:], stdout, stderr)
+	case "convert":
+		return convertCommand(ctx, args[1:], stdout, stderr)
 	case "openai":
 		return openaiCommand(ctx, args[1:], stdout, stderr)
 	case "google":

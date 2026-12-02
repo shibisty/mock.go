@@ -23,14 +23,17 @@ behaviour the provider documents: its error format, OAuth 2.0 sign-in, rate-limi
 Presets are stateless, as the mock servers they port: build state on top with `mock/data`.
 A seed makes generated answers repeat from run to run.
 
-> **Status: 0.1.0.** The MSW and Prism cores, shared provider behaviour (state, OAuth 2.0,
-> Google conventions, network failures, rate limits) and the first wave of presets — Stripe,
-> OpenAI, GitHub, Google APIs and Google sign-in — are done. Gemini and the next waves are
-> to come; see [the plan](#plan).
+> **Status: 0.2.0.** The MSW and Prism cores, shared provider behaviour (state, OAuth 2.0,
+> Google conventions, network failures, rate limits), the first wave of presets — Stripe,
+> OpenAI, GitHub, Google APIs and Google sign-in — and Postman (OpenAPI → collection,
+> collections mocked as a Postman mock server) are done. The desktop and mobile app,
+> Gemini and the next waves are to come; see [the plan](#plan).
 
 | Command | What it serves |
 |---|---|
 | `mock serve <document>` | an OpenAPI 2.0/3.x document or a Postman collection, as `prism mock` |
+| `mock postman <collection>` | a Postman collection's saved examples, as a Postman mock server |
+| `mock convert <document>` | an OpenAPI/Swagger document or a preset (`openai`, `stripe`, `google:<api>`) converted to a Postman collection |
 | `mock stripe` | the Stripe API (stripe-mock's options) |
 | `mock openai` | the OpenAI API (`prism mock`'s options) |
 | `mock github` | GitHub's recorded scenarios (octokit-fixtures-server's options) |
@@ -529,6 +532,83 @@ Differences from Prism:
   well; faker results that are dates become ISO strings;
 - an untyped top-level schema is copied without Prism's internal `__bundled__` key.
 
+## Postman
+
+`mock/postman` works with Postman collections (v2.0 and v2.1).
+
+**OpenAPI → collection.** `postman.FromOpenAPI` is a port of
+[openapi-to-postmanv2](https://github.com/postmanlabs/openapi-to-postman) 6.4.5, the converter
+behind Postman's OpenAPI import, with the libraries that decide its output (its patched
+json-schema-faker 0.5.0-rc15, json-schema-merge-allof, swagger2openapi 7.0.8 for Swagger 2.0,
+js-yaml's loading rules, Ajv for example validation, the Collection SDK). Checked against
+recordings: 3685 conversions of its test documents and mock.go's own (OpenAPI 3.0, 3.1, 3.2,
+Swagger 2.0; five option sets, `Math.random` seeded) give the same collection, byte for
+byte, and the same errors. That also turns a mock into a collection: `mock convert openai`,
+`mock convert stripe`, `mock convert google:gmail:v1`, or any document.
+
+```go
+c, err := postman.FromOpenAPI(spec, postman.ConvertOptions{FolderStrategy: "Tags", Seed: "42"})
+os.WriteFile("api.postman_collection.json", c.Indent("\t"), 0o644)
+```
+
+```sh
+mock convert petstore.yaml -o petstore.postman_collection.json --folder-strategy Tags
+```
+
+`ConvertOptions` are the converter's options (folder strategy, request names, parameters from
+schemas or examples, optional parameters, webhooks, …); `Seed` makes generated values and IDs
+repeat from run to run.
+
+**Collection → mock.** `postman.Parse` reads a collection (or the Postman API's
+`{"collection": …}`), `postman.NewMock` mocks it in one of two modes:
+
+- `ModePostman` (`mock postman <collection>`) answers with the saved examples, as a Postman
+  mock server: by method, `x-mock-response-code`, `x-mock-response-id`,
+  `x-mock-response-name`, then by URL — 100 points, minus 5 for a trailing slash, 10 for case,
+  15 for both, 20 for wildcard variables, 21 for alphanumeric IDs, 25 for IDs and a trailing
+  slash, 30 for a "document distance" match — query parameters, and header and body matching
+  (`MatchBody`, `MatchHeaders`, or the `x-mock-match-request-body` and
+  `x-mock-match-request-headers` request headers); the highest score wins, ties go to the
+  lowest ID with status 200. Collection and environment variables (`-e env.json`) are filled
+  in; variables that are neither (`{{userId}}` in `/users/{{userId}}`) capture a path
+  segment and can be echoed in the response; dynamic variables (`{{$randomFullName}}`,
+  `{{$guid}}`, `{{$timestamp}}`, all 118 of them) are drawn from faker for every response; the
+  template helpers `{{$body 'a.b' 'default'}}`, `{{$queryParams 'q'}}`, `{{$pathSegments '1'}}`
+  and `{{$headers 'name'}}` fill in parts of the request. No match is Postman's 404
+  `mockRequestNotFoundError`. Options: `Delay` (a fixed network delay), `NoCORS`, `Seed`.
+- `ModePrism` answers as `prism mock <collection>` (`mock serve <collection>`): request
+  validation, examples and data generated from the examples' JSON schemas.
+
+```go
+c, _ := postman.Parse(data)
+m, _ := postman.NewMock(c, postman.MockOptions{Environment: map[string]string{"baseUrl": "https://api.test"}})
+srv := mock.NewServer(postman.Handlers("https://api.test", m)...)
+```
+
+```sh
+mock postman api.postman_collection.json -e dev.postman_environment.json --match-body --delay 200ms
+```
+
+Postman's mock service is not open source and its documentation gives no numbers for some
+steps, so `ModePostman` follows the documented algorithm and makes these choices (tested,
+but not against Postman's service):
+
+- query parameters cost up to 10 points: 10 × (1 − matches ÷ (matches + partial matches +
+  missing parameters));
+- a matching request body adds 5 points when body matching is off;
+- "alphanumeric IDs" are UUIDs and segments of letters, digits, `_` and `-` with at least one
+  digit; "document distance" matches paths with the same number of segments where at most
+  half differ, each in place of a placeholder (`<long>`, `{id}`, `:id`) or with an ID in the
+  request (`/pets/7` for an example saved as `/pets/string`);
+- an example chosen by `x-mock-response-name` or `-id` is returned whatever its URL; when
+  several share the name, the URL ranks them;
+- dynamic variables come from faker.go (faker.js 10.6.0 data) where Postman uses faker.js
+  5.5.3: the same kinds of values, from newer data; dates print as JavaScript's
+  `Date.toString()` in UTC;
+- a template helper that finds nothing and has no default stays in the response as written,
+  like an unknown variable;
+- CORS: the request's `Origin` (or `*`) is allowed, preflight requests get 204.
+
 ## Plan
 
 | Stage | Content |
@@ -539,6 +619,7 @@ Differences from Prism:
 | 3 | Shared provider behaviour: server-sent events, stateful resources (`mock/data`), OAuth 2.0 / OpenID Connect (`mock/oauth2`), Google API conventions (`mock/google`), network failures (`mock/toxiproxy`), rate limits (`mock/ratelimit`) — **done** |
 | 4 | Presets, first wave: Stripe (`mock/presets/stripe`), OpenAI (`mock/presets/openai`), GitHub (`mock/presets/github`), Google APIs and sign-in (`mock/presets/google`) — **done**; Gemini |
 | 5 | CLI for presets, documentation, release 0.1.0 — **done**; then Gemini and the next preset waves |
+| 6 | Postman (0.2.0): OpenAPI/Swagger → collection (openapi-to-postmanv2), the Collection SDK, collections mocked as a Postman mock server or by Prism, `mock postman`, `mock convert` — release 0.2.0 — **done**; then the desktop and mobile app (Fyne) |
 
 ### Presets
 
@@ -579,6 +660,10 @@ faker.js.
 | `testdata/github/exchanges.jsonl` | @octokit/fixtures-server 8.1.7's answers (express, nock 13.5) to every request of the 22 scenarios of @octokit/fixtures 23.1.1 and to its error cases |
 | `testdata/openai/exchanges.jsonl` | Prism 5.16.0's answers, on OpenAI's specification, to the 907 distinct requests of openai-python 3.62.2's API tests |
 | `testdata/data/sort.jsonl` | V8's `Array.prototype.sort` (Node.js 22) with @msw/data's comparator on 300 arrays, with undefined keys that compare inconsistently |
+| `testdata/postman/openapi-to-postman.jsonl` | openapi-to-postmanv2 6.4.5's collections (SHA-256, UUIDs masked) or errors for 756 documents × 5 option sets, `Math.random` seeded with seedrandom and `Date` fixed; the documents are in `openapi-to-postman-specs.tar.gz` (its test data and mock.go's own specs) |
+| `testdata/postman/jsf-calls.jsonl.gz`, `jsf-cases.jsonl` | the converter's json-schema-faker calls (2645 harvested from conversions, 190 crafted) with their results |
+| `testdata/postman/merge-calls.jsonl.gz`, `merge-cases.jsonl` | json-schema-merge-allof 0.8.1 calls and results |
+| `testdata/postman/sdk.jsonl`, `sdk-corpus.jsonl` | postman-collection 5.3.1's `toJSON` of collections, URLs and query strings |
 
 `testdata/*/SOURCE` names the exact versions. `TestMSWFixtures` and `TestPrismFixtures`
 keep a checklist: every recorded function and harness directory is listed as ported or

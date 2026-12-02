@@ -1,0 +1,545 @@
+[
+ {
+  "pattern": "abc",
+  "input": "abc",
+  "match": true
+ },
+ {
+  "pattern": "abc",
+  "input": "xabcx",
+  "match": true
+ },
+ {
+  "pattern": "abc",
+  "input": "ab",
+  "match": false
+ },
+ {
+  "pattern": "^abc$",
+  "input": "abc",
+  "match": true
+ },
+ {
+  "pattern": "^abc$",
+  "input": "abcd",
+  "match": false
+ },
+ {
+  "pattern": "a|b|c",
+  "input": "b",
+  "match": true
+ },
+ {
+  "pattern": "a|b|c",
+  "input": "d",
+  "match": false
+ },
+ {
+  "pattern": "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])",
+  "input": "aA1",
+  "match": true
+ },
+ {
+  "pattern": "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])",
+  "input": "aa1",
+  "match": false
+ },
+ {
+  "pattern": "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])",
+  "input": "AB1x",
+  "match": true
+ },
+ {
+  "pattern": "^(?!.*\\s).{8,}$",
+  "input": "abcdefgh",
+  "match": true
+ },
+ {
+  "pattern": "^(?!.*\\s).{8,}$",
+  "input": "abc defgh",
+  "match": false
+ },
+ {
+  "pattern": "^(?!.*\\s).{8,}$",
+  "input": "short",
+  "match": false
+ },
+ {
+  "pattern": "(?<=\\$)\\d+",
+  "input": "$100",
+  "match": true
+ },
+ {
+  "pattern": "(?<=\\$)\\d+",
+  "input": "100",
+  "match": false
+ },
+ {
+  "pattern": "(?<!\\$)\\b\\d+",
+  "input": "$100",
+  "match": false
+ },
+ {
+  "pattern": "(?<!\\$)\\b\\d+",
+  "input": "x 100",
+  "match": true
+ },
+ {
+  "pattern": "(a+)\\1",
+  "input": "aaaa",
+  "match": true
+ },
+ {
+  "pattern": "(a+)\\1",
+  "input": "ab",
+  "match": false
+ },
+ {
+  "pattern": "(?<x>[a-z])\\k<x>",
+  "input": "aa",
+  "match": true
+ },
+ {
+  "pattern": "(?<x>[a-z])\\k<x>",
+  "input": "ab",
+  "match": false
+ },
+ {
+  "pattern": "\\k<y>(?<y>b)",
+  "input": "b",
+  "match": true
+ },
+ {
+  "pattern": "\\k<y>(?<y>b)",
+  "input": "bb",
+  "match": true
+ },
+ {
+  "pattern": "a{2,3}",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "a{2,3}",
+  "input": "aa",
+  "match": true
+ },
+ {
+  "pattern": "a{2,3}",
+  "input": "aaaa",
+  "match": true
+ },
+ {
+  "pattern": "a{2,}",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "a{2,}",
+  "input": "aaa",
+  "match": true
+ },
+ {
+  "pattern": "a{2}",
+  "input": "aa",
+  "match": true
+ },
+ {
+  "pattern": "a{2}",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "a*?b",
+  "input": "aaab",
+  "match": true
+ },
+ {
+  "pattern": "a+?",
+  "input": "aaa",
+  "match": true
+ },
+ {
+  "pattern": "a??b",
+  "input": "b",
+  "match": true
+ },
+ {
+  "pattern": "a??b",
+  "input": "ab",
+  "match": true
+ },
+ {
+  "pattern": "[a-c]+",
+  "input": "bbb",
+  "match": true
+ },
+ {
+  "pattern": "[a-c]+",
+  "input": "xyz",
+  "match": false
+ },
+ {
+  "pattern": "[^a-c]",
+  "input": "abc",
+  "match": false
+ },
+ {
+  "pattern": "[^a-c]",
+  "input": "abd",
+  "match": true
+ },
+ {
+  "pattern": "[\\d\\s]",
+  "input": "1",
+  "match": true
+ },
+ {
+  "pattern": "[\\d\\s]",
+  "input": " ",
+  "match": true
+ },
+ {
+  "pattern": "[\\d\\s]",
+  "input": "x",
+  "match": false
+ },
+ {
+  "pattern": "[\\D]",
+  "input": "1",
+  "match": false
+ },
+ {
+  "pattern": "[\\D]",
+  "input": "x",
+  "match": true
+ },
+ {
+  "pattern": "\\W",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "\\W",
+  "input": "!",
+  "match": true
+ },
+ {
+  "pattern": "\\S",
+  "input": " ",
+  "match": false
+ },
+ {
+  "pattern": "\\S",
+  "input": "a",
+  "match": true
+ },
+ {
+  "pattern": "\\x41",
+  "input": "A",
+  "match": true
+ },
+ {
+  "pattern": "\\x41",
+  "input": "B",
+  "match": false
+ },
+ {
+  "pattern": "\\u0041",
+  "input": "A",
+  "match": true
+ },
+ {
+  "pattern": "\\u{1F600}",
+  "input": "😀",
+  "match": true
+ },
+ {
+  "pattern": "\\u{1F600}",
+  "input": "x",
+  "match": false
+ },
+ {
+  "pattern": "\\cJ",
+  "input": "\n",
+  "match": true
+ },
+ {
+  "pattern": "\\cJ",
+  "input": "J",
+  "match": false
+ },
+ {
+  "pattern": "\\t\\n\\r\\v\\f",
+  "input": "\t\n\r\u000b\f",
+  "match": true
+ },
+ {
+  "pattern": "\\0",
+  "input": "\u0000",
+  "match": true
+ },
+ {
+  "pattern": "\\0",
+  "input": "0",
+  "match": false
+ },
+ {
+  "pattern": "[\\b]",
+  "input": "\b",
+  "match": true
+ },
+ {
+  "pattern": "[\\b]",
+  "input": "b",
+  "match": false
+ },
+ {
+  "pattern": "\\bfoo\\b",
+  "input": "a foo b",
+  "match": true
+ },
+ {
+  "pattern": "\\bfoo\\b",
+  "input": "afoob",
+  "match": false
+ },
+ {
+  "pattern": "\\Bfoo",
+  "input": "afoo",
+  "match": true
+ },
+ {
+  "pattern": "\\Bfoo",
+  "input": "foo",
+  "match": false
+ },
+ {
+  "pattern": ".",
+  "input": "\n",
+  "match": false
+ },
+ {
+  "pattern": ".",
+  "input": "x",
+  "match": true
+ },
+ {
+  "pattern": ".",
+  "input": "",
+  "match": false
+ },
+ {
+  "pattern": "[.]",
+  "input": ".",
+  "match": true
+ },
+ {
+  "pattern": "[.]",
+  "input": "x",
+  "match": false
+ },
+ {
+  "pattern": "\\.",
+  "input": ".",
+  "match": true
+ },
+ {
+  "pattern": "\\.",
+  "input": "x",
+  "match": false
+ },
+ {
+  "pattern": "\\/",
+  "input": "/",
+  "match": true
+ },
+ {
+  "pattern": "[-a]",
+  "input": "-",
+  "match": true
+ },
+ {
+  "pattern": "[-a]",
+  "input": "a",
+  "match": true
+ },
+ {
+  "pattern": "[-a]",
+  "input": "b",
+  "match": false
+ },
+ {
+  "pattern": "[a-]",
+  "input": "-",
+  "match": true
+ },
+ {
+  "pattern": "[\\-]",
+  "input": "-",
+  "match": true
+ },
+ {
+  "pattern": "\\ud83d\\ude00",
+  "input": "😀",
+  "match": true
+ },
+ {
+  "pattern": "(?:ab)+",
+  "input": "abab",
+  "match": true
+ },
+ {
+  "pattern": "(?:ab)+",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "(a)|(b)",
+  "input": "b",
+  "match": true
+ },
+ {
+  "pattern": "()",
+  "input": "",
+  "match": true
+ },
+ {
+  "pattern": "(a*)*b",
+  "input": "aaab",
+  "match": true
+ },
+ {
+  "pattern": "(a*)*b",
+  "input": "aaa",
+  "match": false
+ },
+ {
+  "pattern": "^$",
+  "input": "",
+  "match": true
+ },
+ {
+  "pattern": "^$",
+  "input": "a",
+  "match": false
+ },
+ {
+  "pattern": "x*",
+  "input": "",
+  "match": true
+ },
+ {
+  "pattern": "\\-",
+  "error": true
+ },
+ {
+  "pattern": "\\_",
+  "error": true
+ },
+ {
+  "pattern": "a{",
+  "error": true
+ },
+ {
+  "pattern": "a{1",
+  "error": true
+ },
+ {
+  "pattern": "{1}",
+  "error": true
+ },
+ {
+  "pattern": "a**",
+  "error": true
+ },
+ {
+  "pattern": "(?<a>x)(?<a>y)",
+  "error": true
+ },
+ {
+  "pattern": "\\k<nope>",
+  "error": true
+ },
+ {
+  "pattern": "(",
+  "error": true
+ },
+ {
+  "pattern": ")",
+  "error": true
+ },
+ {
+  "pattern": "[",
+  "error": true
+ },
+ {
+  "pattern": "[b-a]",
+  "error": true
+ },
+ {
+  "pattern": "a{3,2}",
+  "error": true
+ },
+ {
+  "pattern": "\\2(a)",
+  "error": true
+ },
+ {
+  "pattern": "(?=a)*",
+  "error": true
+ },
+ {
+  "pattern": "\\c1",
+  "error": true
+ },
+ {
+  "pattern": "\\u{110000}",
+  "error": true
+ },
+ {
+  "pattern": "\\xZZ",
+  "error": true
+ },
+ {
+  "pattern": "\\uZZZZ",
+  "error": true
+ },
+ {
+  "pattern": "(?x)",
+  "error": true
+ },
+ {
+  "pattern": "\\",
+  "error": true
+ },
+ {
+  "pattern": "[\\w-]",
+  "input": "-",
+  "match": true
+ },
+ {
+  "pattern": "[\\w-]",
+  "input": "a",
+  "match": true
+ },
+ {
+  "pattern": "[\\d-z]",
+  "error": true
+ },
+ {
+  "pattern": "01\\d",
+  "input": "012",
+  "match": true
+ },
+ {
+  "pattern": "\\s+",
+  "input": "   ",
+  "match": true
+ },
+ {
+  "pattern": "\\s+",
+  "input": "x",
+  "match": false
+ }
+]

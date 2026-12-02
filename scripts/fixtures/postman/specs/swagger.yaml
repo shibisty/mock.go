@@ -1,0 +1,109 @@
+swagger: '2.0'
+info:
+  title: Swagger features
+  version: 1
+  termsOfService: not a url
+  logo: x.png
+host: api.example.com
+basePath: /v2/
+schemes: [https, http]
+consumes: [application/json, multipart/form-data]
+produces: application/json
+securityDefinitions:
+  basic: { type: basic }
+  'key name': { type: apiKey, in: header, name: X-Key }
+  oauth: { type: oauth2, flow: accessCode, authorizationUrl: 'https://a/auth?x=1', tokenUrl: 'https://a/token', scopes: { r: read } }
+  app: { type: oauth2, flow: application, tokenUrl: 'https://a/token', name: n }
+security:
+  - 'key name': []
+parameters:
+  limit: { name: limit, in: query, type: integer, minimum: 1, x-example: 5 }
+  body: { name: body, in: body, schema: { $ref: '#/definitions/Pet' } }
+  'shared form': { name: shared, in: formData, type: string, required: true }
+responses:
+  NotFound:
+    description: Not found
+    schema: { $ref: '#/definitions/Error' }
+    headers:
+      Status Code: { type: string }
+      X-Tries: { type: array, items: { type: integer }, collectionFormat: multi }
+definitions:
+  Pet:
+    type: object
+    discriminator: kind
+    required: [name]
+    properties:
+      name: { type: string, x-nullable: true }
+      kind: { type: string }
+      tags: { type: array, items: [{ type: string }] }
+      file: { type: file }
+      any: { type: [string, 'null'] }
+      self: { $ref: '#/definitions/Pet' }
+      direct: { $ref: '#/definitions/Error/properties/code' }
+  Error:
+    properties:
+      code: { type: integer, format: int32 }
+      message: { type: 'null' }
+  'Weird Name[]':
+    type: string
+paths:
+  /pets:
+    parameters:
+      - $ref: '#/parameters/limit'
+      - { name: trace, in: header, type: string }
+    get:
+      parameters:
+        - { name: ids, in: query, type: array, items: { type: integer }, collectionFormat: csv }
+        - { name: ssv, in: query, type: array, items: { type: string }, collectionFormat: ssv }
+        - { name: pipes, in: query, type: array, items: { type: string }, collectionFormat: pipes }
+        - { name: tsv, in: query, type: array, items: { type: string }, collectionFormat: tsv }
+        - { name: hdr, in: header, type: array, items: { type: string } }
+        - { name: notarray, in: query, type: string, collectionFormat: csv, x-deprecated: true }
+        - { name: untyped, in: query }
+      responses:
+        200:
+          description: list
+          schema: { type: array, items: { $ref: '#/definitions/Pet' } }
+          examples:
+            application/json: [{ name: Rex }]
+            text/plain: Rex
+        404: { $ref: '#/responses/NotFound' }
+        default: { description: null }
+    post:
+      operationId: add-pet
+      consumes: multipart/form-data
+      parameters:
+        - $ref: '#/parameters/shared form'
+        - { name: photo, in: formData, type: file, description: A photo }
+        - { name: tags, in: formData, type: array, items: { type: string, collectionFormat: csv } }
+      responses:
+        201: { description: created, schema: { type: file } }
+  /pets/{id}:
+    put:
+      operationId: putPet
+      parameters:
+        - { name: id, in: path, type: string }
+        - $ref: '#/parameters/body'
+      security:
+        - oauth: [r]
+      responses:
+        200: { description: ok, schema: { $ref: '#/definitions/Weird Name[]' } }
+    patch:
+      parameters:
+        - { name: id, in: path, type: string, required: true }
+        - $ref: '#/parameters/body'
+      responses: {}
+  /upload:
+    post:
+      consumes: [application/octet-stream]
+      parameters:
+        - { name: data, in: body, required: true, schema: { type: array, items: { $ref: '#/definitions/Error' } } }
+      responses:
+        204: { description: done }
+  /files:
+    post:
+      parameters:
+        - { name: f, in: formData, type: file, required: true }
+        - { name: g, in: formData, type: string, default: x }
+      responses:
+        200: { description: ok }

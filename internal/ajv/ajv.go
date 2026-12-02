@@ -49,6 +49,15 @@ type Options struct {
 	Coerce bool // coerceTypes: true
 	// Root resolves "#..." references; nil means the schema itself.
 	Root any
+	// JSRegexp runs patterns with JavaScript's u-mode syntax, lookaround and
+	// back-references included.
+	JSRegexp bool
+	// MetaSchema makes a schema that is invalid against the draft-07 meta-schema fail to
+	// compile, as Ajv's validateSchema option does.
+	MetaSchema bool
+	// AjvFormats checks date-time as ajv-formats 2.1.1 does (a missing time zone passes),
+	// without Prism's fix.
+	AjvFormats bool
 }
 
 // Error is an Ajv ErrorObject.
@@ -63,6 +72,11 @@ type Error struct {
 	HasAdditional       bool
 	UnevaluatedProperty string
 	HasUnevaluated      bool
+	// SchemaPath is Ajv's schemaPath ("#/properties/a/type").
+	SchemaPath string
+	// PropertyName is set for errors of a propertyNames schema.
+	PropertyName    string
+	HasPropertyName bool
 }
 
 // ErrCompile is returned when Ajv would refuse to compile the schema.
@@ -70,12 +84,18 @@ var ErrCompile = errors.New("ajv: schema does not compile")
 
 // Validate validates data (which coercion may change; the new value is returned).
 func Validate(schema, data any, opts Options) ([]Error, any, error) {
-	v := &validator{opts: opts, root: opts.Root, patterns: map[string]*regexp.Regexp{}}
+	v := &validator{opts: opts, root: opts.Root, patterns: map[string]matcher{}}
 	if v.root == nil {
 		v.root = schema
 	}
 	if err := v.check(schema, 0, map[any]bool{}); err != nil {
 		return nil, data, err
+	}
+	if opts.MetaSchema {
+		meta := metaSchema()
+		if errs, _, err := Validate(meta, schema, Options{Draft: Draft7, AjvFormats: true, JSRegexp: opts.JSRegexp, Root: meta}); err != nil || len(errs) > 0 {
+			return nil, data, ErrCompile
+		}
 	}
 	var out any
 	var verr error
@@ -89,7 +109,7 @@ func Validate(schema, data any, opts Options) ([]Error, any, error) {
 				panic(r)
 			}
 		}()
-		_, out, _ = v.validate(schema, data, state{path: "", createErrors: true, allErrors: true})
+		_, out, _ = v.validate(schema, data, state{path: "", spath: "#", createErrors: true, allErrors: true})
 	}()
 	if verr != nil {
 		return nil, data, verr
@@ -104,11 +124,12 @@ type validator struct {
 	root     any
 	errors   []Error
 	depth    int
-	patterns map[string]*regexp.Regexp
+	patterns map[string]matcher
 }
 
 type state struct {
 	path         string
+	spath        string // the schema path errors report (Ajv's schemaPath)
 	createErrors bool
 	allErrors    bool
 }
@@ -143,7 +164,7 @@ func (v *validator) report(st state, keyword, message string, fill func(*Error))
 	if !st.createErrors {
 		return
 	}
-	e := Error{InstancePath: st.path, Keyword: keyword, Message: message}
+	e := Error{InstancePath: st.path, Keyword: keyword, Message: message, SchemaPath: st.spath + "/" + keyword}
 	if fill != nil {
 		fill(&e)
 	}
@@ -156,6 +177,14 @@ func escapeSegment(s string) string {
 
 func (st state) child(seg string) state {
 	st.path += "/" + escapeSegment(seg)
+	return st
+}
+
+// at extends the schema path.
+func (st state) at(segs ...string) state {
+	for _, s := range segs {
+		st.spath += "/" + escapeSegment(s)
+	}
 	return st
 }
 
@@ -526,7 +555,7 @@ func (v *validator) keyword2(s *jsonv.Object, kw string, data any, st state, ev 
 			if v.alwaysValid(sch) {
 				continue
 			}
-			ok, d, _ := v.validate(sch, obj.Value(key), st.child(key))
+			ok, d, _ := v.validate(sch, obj.Value(key), st.child(key).at(kw))
 			obj.Set(key, d)
 			if !ok {
 				valid = false
@@ -550,7 +579,7 @@ func (v *validator) keyword2(s *jsonv.Object, kw string, data any, st state, ev 
 		valid := true
 		if !v.alwaysValid(sch) {
 			for i := ev.items; i < len(arr); i++ {
-				ok, d, _ := v.validate(sch, arr[i], st.child(strconv.Itoa(i)))
+				ok, d, _ := v.validate(sch, arr[i], st.child(strconv.Itoa(i)).at(kw))
 				arr[i] = d
 				if !ok {
 					valid = false
@@ -578,7 +607,13 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		if !ok {
 			return true, data, ev
 		}
-		ok, d, e := v.sub(target, data, st)
+		rst := st
+		if strings.HasPrefix(ref, "#") {
+			rst.spath = ref
+		} else {
+			rst = rst.at(kw)
+		}
+		ok, d, e := v.sub(target, data, rst)
 		return ok, d, e
 	case "const":
 		if !jsonv.Equal(data, val) {
@@ -599,7 +634,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 			v.report(st, kw, "must NOT be valid", nil)
 			return false, data, ev
 		}
-		ok, d, _ := v.quiet(val, data, st)
+		ok, d, _ := v.quiet(val, data, st.at(kw))
 		data = d
 		if ok {
 			v.report(st, kw, "must NOT be valid", nil)
@@ -614,8 +649,8 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		}
 		mark := len(v.errors)
 		valid := false
-		for _, sch := range list {
-			ok, d, e := v.sub(sch, data, state{path: st.path, createErrors: st.createErrors, allErrors: st.allErrors})
+		for i, sch := range list {
+			ok, d, e := v.sub(sch, data, state{path: st.path, spath: st.at(kw, strconv.Itoa(i)).spath, createErrors: st.createErrors, allErrors: st.allErrors})
 			data = d
 			if ok {
 				valid = true
@@ -640,7 +675,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 			var e evaluated
 			if !v.alwaysValid(sch) {
 				var d any
-				ok, d, e = v.sub(sch, data, st)
+				ok, d, e = v.sub(sch, data, st.at(kw, strconv.Itoa(i)))
 				data = d
 			}
 			if i > 0 && ok && valid {
@@ -661,11 +696,11 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 	case "allOf":
 		list, _ := val.([]any)
 		valid := true
-		for _, sch := range list {
+		for i, sch := range list {
 			if v.alwaysValid(sch) {
 				continue
 			}
-			ok, d, e := v.sub(sch, data, st)
+			ok, d, e := v.sub(sch, data, st.at(kw, strconv.Itoa(i)))
 			data = d
 			ev.merge(e)
 			if !ok {
@@ -681,7 +716,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		if !hasThen && !hasElse {
 			return true, data, ev
 		}
-		ifOK, d, ifEv := v.quiet(val, data, st)
+		ifOK, d, ifEv := v.quiet(val, data, st.at("if"))
 		data = d
 		ev.merge(ifEv)
 		clause, sch := "", any(nil)
@@ -693,7 +728,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		if clause == "" {
 			return true, data, ev
 		}
-		ok, d, e := v.sub(sch, data, st)
+		ok, d, e := v.sub(sch, data, st.at(clause))
 		data = d
 		if ok {
 			ev.merge(e)
@@ -788,11 +823,11 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		return v.additionalItems(kw, val, items, data.([]any), st)
 	case "prefixItems":
 		list, _ := val.([]any)
-		return v.tuple(list, data.([]any), st)
+		return v.tuple(list, data.([]any), st.at(kw))
 	case "items":
 		arr := data.([]any)
 		if list, isTuple := val.([]any); isTuple && v.opts.Draft != Draft2020 {
-			return v.tuple(list, arr, st)
+			return v.tuple(list, arr, st.at(kw))
 		}
 		if v.opts.Draft == Draft2020 {
 			if prefix, ok := s.Value("prefixItems").([]any); ok {
@@ -809,7 +844,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		}
 		valid := true
 		for i := range arr {
-			ok, d, _ := v.sub(val, arr[i], st.child(strconv.Itoa(i)))
+			ok, d, _ := v.sub(val, arr[i], st.child(strconv.Itoa(i)).at(kw))
 			arr[i] = d
 			if !ok {
 				valid = false
@@ -898,7 +933,11 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 		obj := data.(*jsonv.Object)
 		valid := true
 		for _, key := range obj.Keys() {
-			ok, _, _ := v.sub(val, key, st)
+			mark := len(v.errors)
+			ok, _, _ := v.sub(val, key, st.at(kw))
+			for i := mark; i < len(v.errors); i++ {
+				v.errors[i].PropertyName, v.errors[i].HasPropertyName = key, true
+			}
 			if !ok {
 				v.report(st, kw, "property name must be valid", nil)
 				valid = false
@@ -926,7 +965,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 			if jsonv.IsUndefined(pv) {
 				continue
 			}
-			ok, d, _ := v.sub(sch, pv, st.child(p))
+			ok, d, _ := v.sub(sch, pv, st.child(p).at(kw, p))
 			obj.Set(p, d)
 			if !ok {
 				valid = false
@@ -952,7 +991,7 @@ func (v *validator) keywordTyped(s *jsonv.Object, kw string, data any, st state,
 				if v.alwaysValid(sch) {
 					continue
 				}
-				ok, d, _ := v.sub(sch, obj.Value(key), st.child(key))
+				ok, d, _ := v.sub(sch, obj.Value(key), st.child(key).at(kw, pat))
 				obj.Set(key, d)
 				if !ok {
 					valid = false
@@ -995,7 +1034,7 @@ func definedCount(o *jsonv.Object) int {
 // quiet validates without creating errors (createErrors: false, allErrors: false).
 func (v *validator) quiet(schema, data any, st state) (bool, any, evaluated) {
 	mark := len(v.errors)
-	_, d, e := v.validate(schema, data, state{path: st.path, createErrors: true, allErrors: false})
+	_, d, e := v.validate(schema, data, state{path: st.path, spath: st.spath, createErrors: true, allErrors: false})
 	ok := len(v.errors) == mark
 	v.errors = v.errors[:mark]
 	return ok, d, e
@@ -1008,7 +1047,7 @@ func (v *validator) tuple(list []any, arr []any, st state) (bool, any, evaluated
 			continue
 		}
 		if len(arr) > i {
-			ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)))
+			ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)).at(strconv.Itoa(i)))
 			arr[i] = d
 			if !ok {
 				valid = false
@@ -1032,7 +1071,7 @@ func (v *validator) additionalItems(kw string, sch any, items []any, arr []any, 
 	}
 	valid := true
 	for i := len(items); i < len(arr); i++ {
-		ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)))
+		ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)).at(kw))
 		arr[i] = d
 		if !ok {
 			valid = false
@@ -1079,7 +1118,7 @@ func (v *validator) contains(s *jsonv.Object, sch any, arr []any, st state) (boo
 		valid = true
 	}
 	for i := range arr {
-		ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)))
+		ok, d, _ := v.sub(sch, arr[i], st.child(strconv.Itoa(i)).at("contains"))
 		arr[i] = d
 		if !ok {
 			continue
@@ -1143,7 +1182,7 @@ func (v *validator) additionalProperties(s *jsonv.Object, sch any, obj *jsonv.Ob
 			continue
 		}
 		if _, isObj := sch.(*jsonv.Object); isObj {
-			ok, d, _ := v.sub(sch, obj.Value(key), st.child(key))
+			ok, d, _ := v.sub(sch, obj.Value(key), st.child(key).at("additionalProperties"))
 			obj.Set(key, d)
 			if !ok {
 				valid = false
@@ -1192,7 +1231,7 @@ func (v *validator) dependencies(kw string, val any, obj *jsonv.Object, st state
 			if v.alwaysValid(sch) || jsonv.IsUndefined(obj.Value(prop)) {
 				continue
 			}
-			ok, _, e := v.sub(sch, obj, st)
+			ok, _, e := v.sub(sch, obj, st.at(kw, prop))
 			ev.merge(e)
 			if !ok {
 				valid = false

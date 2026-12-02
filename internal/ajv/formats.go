@@ -6,28 +6,43 @@ import (
 	"strings"
 
 	"mock/internal/jsonv"
+	"mock/internal/jsregex"
 )
 
+// matcher is a compiled pattern.
+type matcher interface{ MatchString(string) bool }
+
 // pattern compiles a JavaScript regular expression (as `new RegExp(p, "u")`) into Go's
-// syntax. It returns nil when the expression cannot be translated.
-func (v *validator) pattern(p string) *regexp.Regexp {
+// syntax. It returns nil when the expression cannot be translated. With Options.JSRegexp
+// the u-mode syntax is checked first, and the patterns RE2 cannot run (lookaround,
+// back-references) are run by a backtracking matcher.
+func (v *validator) pattern(p string) matcher {
 	if re, ok := v.patterns[p]; ok {
 		return re
 	}
-	re, err := regexp.Compile(translateJSRegexp(p))
-	if err != nil {
-		re = nil
+	var m matcher
+	if v.opts.JSRegexp {
+		js, err := jsregex.Compile(p)
+		if err == nil {
+			m = js
+			if re, err := regexp.Compile(translateJSRegexp(p)); err == nil && !unsupportedRe.MatchString(p) {
+				m = re
+			}
+		}
+	} else if re, err := regexp.Compile(translateJSRegexp(p)); err == nil {
+		m = re
 	}
-	v.patterns[p] = re
-	return re
+	v.patterns[p] = m
+	return m
 }
 
 var unsupportedRe = regexp.MustCompile(`\(\?[=!]|\(\?<[=!]|\\[1-9]|\\k<`)
 
 // unsupportedPattern reports whether p uses JavaScript features Go's RE2 lacks
-// (lookaround, back-references); such patterns are skipped instead of failing the schema.
+// (lookaround, back-references); such patterns are skipped instead of failing the schema
+// (unless Options.JSRegexp runs them).
 func (v *validator) unsupportedPattern(p string) bool {
-	return unsupportedRe.MatchString(p)
+	return !v.opts.JSRegexp && unsupportedRe.MatchString(p)
 }
 
 // translateJSRegexp rewrites the JavaScript escapes RE2 spells differently.
@@ -219,7 +234,12 @@ func (v *validator) format(s *jsonv.Object, val, data any, st state, groupType s
 		case "time":
 			valid = validTime(str, false, false)
 		case "date-time":
-			valid = validDateTime(str)
+			if v.opts.AjvFormats {
+				parts := reDTSep.Split(str, -1)
+				valid = len(parts) == 2 && validDate(parts[0]) && validTime(parts[1], false, false)
+			} else {
+				valid = validDateTime(str)
+			}
 		case "duration":
 			valid = validDuration(str)
 		case "uri":

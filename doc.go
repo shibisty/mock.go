@@ -12,6 +12,9 @@
 //     content negotiation, request validation and data generated from JSON Schema with the
 //     faker package.
 //
+// The postman package (mock/postman) converts OpenAPI documents to Postman collections (a
+// port of openapi-to-postmanv2) and mocks collections as a Postman mock server does.
+//
 // The data package (mock/data) keeps state for handlers: a port of @msw/data, with
 // collections, queries, relations and persistence. The oauth2 package (mock/oauth2) is an
 // OAuth 2.0 / OpenID Connect server for the sign-in and token flows: a port of

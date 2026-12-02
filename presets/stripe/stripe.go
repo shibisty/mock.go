@@ -85,6 +85,14 @@ func New(opts Options) (http.Handler, error) {
 // Hosts are the hosts Handlers answers for.
 var Hosts = []string{"https://api.stripe.com", "https://files.stripe.com"}
 
+// Spec is the bundled OpenAPI specification (spec3.json, or spec3.beta.sdk.json with beta).
+func Spec(beta bool) []byte {
+	if beta {
+		return embedded.BetaOpenAPISpec()
+	}
+	return embedded.OpenAPISpec()
+}
+
 // Handlers returns mock handlers that answer requests to Stripe's hosts (Hosts) with h.
 func Handlers(h http.Handler) []mock.Handler {
 	resolver := func(c *mock.Context) *mock.Response {

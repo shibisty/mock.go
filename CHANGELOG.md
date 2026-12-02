@@ -4,6 +4,33 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 0.2.0 — 2026-12-02
+
+### Added
+
+- `mock/postman`: Postman collections (v2.0, v2.1).
+  - `FromOpenAPI` — a port of openapi-to-postmanv2 6.4.5 (Postman's OpenAPI import) with
+    its json-schema-faker 0.5.0-rc15 bundle, json-schema-merge-allof 0.8.1,
+    swagger2openapi 7.0.8 and the Collection SDK (postman-collection 5.3.1): OpenAPI
+    3.0/3.1/3.2 and Swagger 2.0 to collections, identical to the converter's on 3685
+    recorded conversions. `ConvertOptions` with the converter's options and a `Seed`.
+  - `Parse`, `Collection` (`JSON`, `Indent`, `Name`, `Variables`), `ParseEnvironment`.
+  - `NewMock` in two modes: `ModePostman`, a Postman mock server (the documented matching
+    algorithm: `x-mock-response-code/-id/-name`, URL scoring, query parameters, header and
+    body matching, ties; collection, environment, wildcard and dynamic variables; template
+    helpers `$body`, `$queryParams`, `$pathSegments`, `$headers`; delay, CORS), and
+    `ModePrism`, Prism's mock of a collection. `Handlers` intercepts a base URL for
+    `mock.Server`. `DynamicVariables` lists Postman's dynamic variables.
+- `mock postman <collection>`: a collection served as a Postman mock server
+  (`-e/--environment`, `--match-body`, `--match-headers`, `--delay`, `--seed`, `--cors`).
+- `mock convert <document>`: an OpenAPI/Swagger document or a preset (`openai`, `stripe`,
+  `stripe:beta`, `google:<api>`) converted to a collection, with the converter's options.
+- `stripe.Spec` — the bundled Stripe specification.
+- `internal/jsregex`: JavaScript regular expressions with lookaround and backreferences
+  (Ajv's `pattern` in the converter's example validation).
+- `internal/ajv`: options `MetaSchema`, `AjvFormats`, `JSRegexp`; errors carry `SchemaPath`
+  and `PropertyName`.
+
 ## 0.1.0 — 2026-12-02
 
 ### Added

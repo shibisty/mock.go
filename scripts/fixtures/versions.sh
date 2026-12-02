@@ -22,3 +22,6 @@ PRISM_CLI_VERSION=5.16.0 # @stoplight/prism-cli from npm, for recordings against
 OCTOKIT_FIXTURES_SERVER_VERSION=8.1.7 # npm; it pins @octokit/fixtures 23.1.1 (the GitHub preset's scenarios)
 GOOGLE_DISCOVERY_TO_SWAGGER_COMMIT=289cd4b # github.com/APIs-guru/google-discovery-to-swagger master (OpenAPI 3.0; unreleased on npm)
 GOOGLE_API_GO_CLIENT_VERSION=v0.317.0 # github.com/googleapis/google-api-go-client: the Discovery documents
+OPENAPI_TO_POSTMAN_VERSION=6.4.5 # npm openapi-to-postmanv2 (Postman's OpenAPI importer); git tag v6.4.5 for its test data
+POSTMAN_COLLECTION_VERSION=5.3.1 # npm postman-collection (Postman's Collection SDK); git tag v5.3.1 for its fixtures
+SEEDRANDOM_VERSION=3.0.5 # npm seedrandom: the random sequence the openapi-to-postman recording seeds

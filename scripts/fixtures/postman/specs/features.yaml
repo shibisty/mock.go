@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: Converter features
+  version: '1'
+  description: Many request and response shapes.
+  contact:
+    name: Team
+    email: team@example.com
+servers:
+  - url: https://api.example.com/v1
+security:
+  - oauth: [read]
+tags:
+  - name: 7
+  - name: misc
+    description: Miscellaneous
+paths:
+  /styles/{matrix}/{label}/{simple}:
+    get:
+      tags: [misc, nested]
+      operationId: get_styles_byID
+      description: Parameter styles
+      security: [{}]
+      parameters:
+        - { name: matrix, in: path, required: true, style: matrix, explode: true, schema: { type: object, properties: { a: { type: integer }, b: { type: string } } } }
+        - { name: label, in: path, required: true, style: label, schema: { type: array, items: { type: string } } }
+        - { name: simple, in: path, required: true, style: simple, explode: true, schema: { type: object, properties: { x: { type: boolean } } } }
+        - { name: space, in: query, style: spaceDelimited, schema: { type: array, items: { type: integer } } }
+        - { name: pipe, in: query, style: pipeDelimited, schema: { type: array, items: { type: integer } } }
+        - { name: deep, in: query, style: deepObject, schema: { type: object, properties: { a: { type: object, properties: { b: { type: string } } } } } }
+        - { name: deeparr, in: query, style: deepObject, schema: { type: array, items: { type: string } } }
+        - { name: formarr, in: query, explode: true, schema: { type: array, items: { type: string }, example: [a, b] } }
+        - { name: formobj, in: query, explode: false, schema: { type: object, properties: { k: { type: string } } } }
+        - { name: e, in: query, required: true, description: An enum, schema: { type: string, enum: [x, y] }, examples: { one: { value: y }, two: { value: x } } }
+        - { name: Content-Type, in: header, schema: { type: string } }
+        - { name: X-Rate, in: header, deprecated: true, schema: { type: number, format: float, example: 1.5 } }
+        - { name: X-Flag, in: header, schema: { type: boolean, example: true } }
+        - { name: cookie, in: cookie, schema: { type: string } }
+        - { $ref: '#/components/parameters/Shared' }
+      responses:
+        '2XX':
+          description: ' '
+          headers:
+            X-Next:
+              description: next
+              schema: { type: integer, example: 5 }
+            X-Ref:
+              $ref: '#/components/headers/Ref'
+            X-Old:
+              deprecated: true
+              schema: { type: string }
+          content:
+            application/xml:
+              schema:
+                type: object
+                xml: { name: Result, prefix: r, namespace: 'https://ns' }
+                properties:
+                  id: { type: integer, xml: { attribute: true } }
+                  tags:
+                    type: array
+                    xml: { wrapped: true }
+                    items: { type: string, xml: { name: tag } }
+                  child:
+                    type: object
+                    properties: { name: { type: string, example: n } }
+              examples:
+                one:
+                  value: { Result: { _attributes: { id: 1 }, tag: [a, b], _text: 'x & y' } }
+        default:
+          $ref: '#/components/responses/Error'
+  /forms:
+    post:
+      deprecated: true
+      summary: Forms
+      security:
+        - basicAuth: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [a]
+              properties:
+                a: { type: string, description: first }
+                b: { type: array, items: { type: integer } }
+                c: { type: object, properties: { d: { type: string } } }
+            encoding:
+              b: { style: form, explode: false }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                meta: { type: object, properties: { m: { type: string } } }
+                num: { type: integer, description: count }
+            encoding:
+              meta: { contentType: application/json }
+          text/plain:
+            schema: { type: string }
+      responses:
+        '201':
+          description: Created
+  /raw:
+    put:
+      security:
+        - apiKeyQuery: []
+      requestBody:
+        $ref: '#/components/requestBodies/Raw'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.api+json:
+              schema: { type: object, properties: { data: { type: string, format: email } } }
+              examples:
+                ok: { summary: Fine, value: { data: a@b.c } }
+                bad: { $ref: '#/components/examples/Bad' }
+            text/html:
+              schema: { type: string }
+    delete:
+      security:
+        - digestAuth: []
+        - bearerAuth: []
+      responses:
+        '204': {}
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      security:
+        - oauth1: []
+      requestBody:
+        content:
+          image/png:
+            schema: { type: string, format: binary }
+      responses:
+        '200': { description: ok, content: { application/octet-stream: {} } }
+    options:
+      security:
+        - nope: []
+        - implicit: []
+      responses:
+        '200': { description: ok, content: { application/json: {} } }
+    head:
+      security:
+        - password: []
+      responses:
+        '200': { description: ok }
+    trace:
+      security:
+        - device: []
+      responses:
+        '200': { description: ok }
+  /:
+    get:
+      responses:
+        '200': { description: root }
+  /a//b/:
+    get:
+      responses:
+        '200': { description: double slash }
+  /x-prop:
+    get:
+      responses:
+        '200':
+          description: schema shapes
+          content:
+            application/json:
+              schema:
+                type: [object, 'null']
+                additionalProperties: { type: string }
+                propertyNames: { pattern: '^[a-z]+$' }
+                properties:
+                  all:
+                    allOf:
+                      - { type: object, properties: { a: { type: string } } }
+                      - { type: object, properties: { b: { type: integer, enum: [1, { $ref: '#/components/schemas/One' }] } } }
+                  bad:
+                    allOf:
+                      - { type: string }
+                      - { type: integer }
+                  missing: { $ref: '#/components/schemas/Nope' }
+                  short: { $ref: '#/x' }
+                  self: { $ref: '#/components/schemas/Self' }
+                  dec: { type: number, format: decimal }
+                  wo: { type: string, writeOnly: true }
+                  ro: { type: string, readOnly: true }
+                  dep: { type: string, deprecated: true }
+                  'slash/key': { type: string, writeOnly: true }
+                  nothing: false
+components:
+  examples:
+    Bad:
+      value: { data: not-an-email }
+  headers:
+    Ref:
+      schema: { type: string, format: date-time }
+  parameters:
+    Shared:
+      name: shared
+      in: query
+      schema: { $ref: '#/components/schemas/One' }
+  requestBodies:
+    Raw:
+      content:
+        application/xml:
+          schema:
+            type: array
+            items: { type: object, xml: { name: item }, properties: { v: { type: boolean } } }
+          example: '<items/>'
+  responses:
+    Error:
+      description: Error
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              code: { type: integer, format: int32 }
+              message: { type: string, maxLength: 3 }
+  schemas:
+    One: { type: integer, format: int64, minimum: 1 }
+    Self:
+      type: object
+      properties:
+        next: { $ref: '#/components/schemas/Self' }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/token
+          refreshUrl: https://auth.example.com/refresh
+          scopes: { read: Read, write: Write }
+    implicit:
+      type: oauth2
+      flows:
+        implicit: { authorizationUrl: 5, scopes: {} }
+    password:
+      type: oauth2
+      flows:
+        password: { tokenUrl: https://t, scopes: { a: b } }
+    device:
+      type: oauth2
+      flows:
+        deviceAuthorization: { deviceAuthorizationUrl: https://d, tokenUrl: https://t }
+    basicAuth: { type: http, scheme: basic }
+    bearerAuth: { type: http, scheme: Bearer }
+    digestAuth: { type: http, scheme: digest }
+    oauth1: { type: http, scheme: OAuth }
+    apiKeyQuery: { type: apiKey, in: query, name: key }

@@ -1,0 +1,35 @@
+{"schema":"{\"allOf\":[{\"type\":[\"string\",\"null\"]},{\"type\":[\"null\",\"string\",\"integer\"]}]}","result":"{\"type\":[\"string\",\"null\"]}"}
+{"schema":"{\"allOf\":[{\"type\":[\"string\"]},{\"type\":[\"integer\"]}]}","error":"Could not resolve values for path:\"type\". They are probably incompatible. Values: \n[\n  \"string\"\n]\n[\n  \"integer\"\n]"}
+{"schema":"{\"allOf\":[{\"type\":\"string\"},{\"type\":\"integer\"}]}","error":"Could not resolve values for path:\"type\". They are probably incompatible. Values: \n\"string\"\n\"integer\""}
+{"schema":"{\"allOf\":[{\"minimum\":1,\"maximum\":10,\"exclusiveMinimum\":0},{\"minimum\":3,\"maximum\":8,\"exclusiveMaximum\":9}]}","result":"{\"minimum\":3,\"maximum\":8,\"exclusiveMinimum\":0,\"exclusiveMaximum\":9}"}
+{"schema":"{\"allOf\":[{\"minLength\":1,\"maxLength\":9,\"minItems\":1,\"maxItems\":5,\"minProperties\":1,\"maxProperties\":3},{\"minLength\":2,\"maxLength\":4,\"minItems\":2,\"maxItems\":4,\"minProperties\":2,\"maxProperties\":2}]}","result":"{\"minLength\":2,\"maxLength\":4,\"minItems\":2,\"maxItems\":4,\"minProperties\":2,\"maxProperties\":2}"}
+{"schema":"{\"allOf\":[{\"multipleOf\":0.5},{\"multipleOf\":0.75}]}","result":"{\"multipleOf\":1.5}"}
+{"schema":"{\"allOf\":[{\"multipleOf\":4},{\"multipleOf\":6}]}","result":"{\"multipleOf\":12}"}
+{"schema":"{\"allOf\":[{\"pattern\":\"^a\"},{\"pattern\":\"b$\"}]}","result":"{\"pattern\":\"(?=^a)(?=b$)\"}"}
+{"schema":"{\"allOf\":[{\"not\":{\"type\":\"string\"}},{\"not\":{\"type\":\"integer\"}}]}","result":"{\"not\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"integer\"}]}}"}
+{"schema":"{\"allOf\":[{\"required\":[\"b\",\"a\"]},{\"required\":[\"c\",\"a\"]}]}","result":"{\"required\":[\"a\",\"b\",\"c\"]}"}
+{"schema":"{\"allOf\":[{\"enum\":[1,2]},{\"enum\":[2,3]}]}","result":"{\"enum\":[1,2,3]}"}
+{"schema":"{\"allOf\":[{\"uniqueItems\":false},{\"uniqueItems\":true}]}","result":"{\"uniqueItems\":true}"}
+{"schema":"{\"allOf\":[{\"examples\":[1,{\"a\":1}]},{\"examples\":[{\"a\":1},2]}]}","result":"{\"examples\":[1,{\"a\":1},2]}"}
+{"schema":"{\"allOf\":[{\"title\":\"a\",\"description\":\"b\",\"default\":1,\"$id\":\"x\"},{\"title\":\"c\",\"description\":\"d\",\"default\":2,\"$id\":\"y\"}]}","result":"{\"title\":\"a\",\"description\":\"b\",\"default\":1,\"$id\":\"x\"}"}
+{"schema":"{\"allOf\":[{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"integer\"}]},{\"anyOf\":[{\"minimum\":1},{\"minLength\":2}]}]}","result":"{\"anyOf\":[{\"minimum\":1,\"type\":\"string\"},{\"minLength\":2,\"type\":\"string\"},{\"minimum\":1,\"type\":\"integer\"},{\"minLength\":2,\"type\":\"integer\"}]}"}
+{"schema":"{\"allOf\":[{\"oneOf\":[{\"type\":\"string\"}]},{\"oneOf\":[{\"type\":\"string\",\"minLength\":1},{\"type\":\"integer\"}]}]}","result":"{\"oneOf\":[{\"type\":\"string\",\"minLength\":1}]}"}
+{"schema":"{\"allOf\":[{\"oneOf\":[{\"type\":\"string\"},{\"type\":\"integer\"}]}]}","result":"{\"oneOf\":[{\"type\":\"string\"},{\"type\":\"integer\"}]}"}
+{"schema":"{\"allOf\":[{\"items\":{\"type\":\"string\"}},{\"items\":{\"minLength\":1}}]}","result":"{\"items\":{\"type\":\"string\",\"minLength\":1}}"}
+{"schema":"{\"allOf\":[{\"items\":[{\"type\":\"string\"},{\"type\":\"integer\"}]},{\"items\":[{\"minLength\":1}],\"additionalItems\":false}]}","result":"{\"items\":[{\"type\":\"string\",\"minLength\":1}],\"additionalItems\":false}"}
+{"schema":"{\"allOf\":[{\"items\":[{\"type\":\"string\"}],\"additionalItems\":{\"type\":\"integer\"}},{\"items\":{\"minimum\":1}}]}","result":"{\"items\":[{\"type\":\"string\",\"minimum\":1}],\"additionalItems\":{\"type\":\"integer\",\"minimum\":1}}"}
+{"schema":"{\"allOf\":[{\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\"}}},{\"properties\":{\"b\":{\"type\":\"integer\"}},\"additionalProperties\":{\"type\":\"string\"}}]}","result":"{\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\"},\"b\":{\"type\":\"integer\"}}}"}
+{"schema":"{\"allOf\":[{\"patternProperties\":{\"^x\":{\"type\":\"string\"}}},{\"patternProperties\":{\"^x\":{\"minLength\":1},\"^y\":{\"type\":\"integer\"}}}]}","result":"{\"patternProperties\":{\"^x\":{\"type\":\"string\",\"minLength\":1},\"^y\":{\"type\":\"integer\"}}}"}
+{"schema":"{\"allOf\":[{\"properties\":{\"a\":false}},{\"additionalProperties\":false,\"properties\":{\"a\":{\"type\":\"string\"}}}]}","result":"{\"additionalProperties\":false}"}
+{"schema":"{\"allOf\":[{\"dependencies\":{\"a\":[\"b\"]}},{\"dependencies\":{\"a\":[\"c\"],\"d\":{\"required\":[\"e\"]}}}]}","result":"{\"dependencies\":{\"a\":[\"b\",\"c\"],\"d\":{\"required\":[\"e\"]}}}"}
+{"schema":"{\"allOf\":[{\"dependencies\":{\"a\":[\"b\"]}},{\"dependencies\":{\"a\":{\"required\":[\"c\"]}}}]}","result":"{\"dependencies\":{\"a\":{\"required\":[\"b\",\"c\"]}}}"}
+{"schema":"{\"allOf\":[{\"definitions\":{\"x\":{\"type\":\"string\"}}},{\"definitions\":{\"x\":{\"minLength\":1},\"y\":{\"type\":\"integer\"}}}]}","result":"{\"definitions\":{\"x\":{\"type\":\"string\",\"minLength\":1},\"y\":{\"type\":\"integer\"}}}"}
+{"schema":"{\"allOf\":[{\"propertyNames\":{\"minLength\":1}},{\"propertyNames\":{\"maxLength\":9}},{\"contains\":{\"type\":\"string\"}},{\"contains\":{\"minLength\":2}}]}","result":"{\"propertyNames\":{\"minLength\":1,\"maxLength\":9},\"contains\":{\"type\":\"string\",\"minLength\":2}}"}
+{"schema":"{\"allOf\":[{\"allOf\":[{\"type\":\"object\"},{\"properties\":{\"a\":{\"type\":\"string\"}}}]},{\"required\":[\"a\"]}]}","result":"{\"type\":\"object\",\"required\":[\"a\"],\"properties\":{\"a\":{\"type\":\"string\"}}}"}
+{"schema":"{\"allOf\":[true,{\"type\":\"string\"}]}","result":"{\"type\":\"string\"}"}
+{"schema":"{\"allOf\":[false,{\"type\":\"string\"}]}","result":"false"}
+{"schema":"{\"allOf\":[true]}","result":"{}"}
+{"schema":"{\"allOf\":[{\"x-ext\":1,\"nullable\":true},{\"x-ext\":2,\"readOnly\":true}]}","result":"{\"x-ext\":1,\"nullable\":true,\"readOnly\":true}"}
+{"schema":"{\"allOf\":[{\"type\":\"object\"},null]}","error":"Cannot read properties of null (reading 'allOf')"}
+{"schema":"{\"allOf\":\"oops\"}","error":"allOf.map is not a function or its return value is not iterable"}
+{"schema":"{\"allOf\":[{\"additionalProperties\":5},{\"additionalProperties\":{\"type\":\"string\"}}]}","error":"Either of the values are not a JSON schema."}

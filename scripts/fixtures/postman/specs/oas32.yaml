@@ -1,0 +1,154 @@
+openapi: 3.2.0
+info:
+  title: OAS 3.2 features
+  version: 1.0.0
+servers:
+  - url: https://{region}.example.com/v1/
+    variables:
+      region:
+        default: eu
+  - url: https://api.example.com/{baseUrl}
+    variables:
+      baseUrl:
+        default: x
+tags:
+  - name: pets
+    description: Pets
+  - name: dogs
+    parent: pets
+  - name: loop
+    parent: loop
+paths:
+  /search:
+    query:
+      tags: [dogs]
+      summary: Search with QUERY
+      parameters:
+        - name: filter
+          in: querystring
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                required: [q]
+                properties:
+                  q: { type: string, description: the query }
+                  page: { type: integer, deprecated: true }
+              examples:
+                first:
+                  value: { q: cats, page: 2 }
+              encoding:
+                q: { style: form, explode: true }
+      responses:
+        '200':
+          summary: Found
+          description: The results
+          content:
+            application/jsonl:
+              itemSchema:
+                type: object
+                properties:
+                  id: { type: integer }
+    additionalOperations:
+      LINK:
+        summary: Link it
+        responses:
+          '204': { description: Linked }
+      get:
+        summary: Ignored duplicate
+        responses:
+          '200': { description: OK }
+    get:
+      tags: [pets, loop]
+      responses:
+        '200':
+          description: events
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                properties:
+                  event: { type: string, enum: [tick] }
+                  data: { type: object, properties: { n: { type: integer } } }
+                  id: { type: string }
+                  retry: { type: integer, minimum: 1, maximum: 9 }
+  /seq:
+    get:
+      responses:
+        '200':
+          description: json-seq
+          content:
+            application/json-seq:
+              itemSchema: { type: string }
+        '201':
+          description: multipart
+          content:
+            multipart/mixed; boundary=xyz:
+              itemSchema: { type: object, properties: { a: { type: string } } }
+        '202':
+          description: form
+          content:
+            multipart/form-data:
+              itemSchema: { type: object, properties: { a: { type: string } } }
+        '203':
+          description: ndjson with an example
+          content:
+            application/x-ndjson:
+              itemSchema: { type: object }
+              example: { a: 1 }
+  /pets/{petId}:
+    servers:
+      - url: https://pets.example.com
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: createPetWithID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Animal'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+webhooks:
+  newPet:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Animal' }
+      responses:
+        '200': { description: Received }
+  ref:
+    $ref: '#/components/pathItems/Ping'
+components:
+  pathItems:
+    Ping:
+      get:
+        responses:
+          '200': { description: pong }
+  schemas:
+    Animal:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+        defaultMapping: Unknown
+    Cat:
+      type: object
+      properties: { kind: { type: string }, purrs: { type: boolean } }
+    Dog:
+      type: object
+      properties: { kind: { type: string }, barks: { type: boolean } }
+    Unknown:
+      type: object
+      properties: { kind: { type: string }, other: { type: string, readOnly: true } }

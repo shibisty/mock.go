@@ -1,0 +1,586 @@
+{
+	"info": {
+		"_postman_id": "0f3a1b2c-0000-4000-8000-000000000001",
+		"name": "Matching",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "users",
+			"item": [
+				{
+					"name": "List users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/users"
+					},
+					"response": [
+						{
+							"id": "b-list",
+							"name": "All users",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/users"
+							},
+							"code": 200,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "[{\"id\":1}]"
+						},
+						{
+							"id": "a-list-active",
+							"name": "Active users",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/users?status=active"
+							},
+							"code": 200,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "[{\"id\":2,\"status\":\"active\"}]"
+						},
+						{
+							"id": "c-list-error",
+							"name": "Server error",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/users"
+							},
+							"code": 500,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\"error\":\"boom\"}"
+						}
+					]
+				},
+				{
+					"name": "Get user",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/users/{{userId}}"
+					},
+					"response": [
+						{
+							"id": "d-user",
+							"name": "User",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/users/{{userId}}"
+							},
+							"code": 200,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\"id\":\"{{userId}}\",\"name\":\"{{$randomFullName}}\",\"token\":\"{{token}}\"}"
+						},
+						{
+							"id": "e-user-404",
+							"name": "User not found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/users/{{userId}}"
+							},
+							"code": 404,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\"error\":\"no user {{userId}}\"}"
+						}
+					]
+				},
+				{
+					"name": "Orders",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/users/:id/orders"
+					},
+					"response": [
+						{
+							"id": "f-orders",
+							"name": "Orders",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/users/:id/orders",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users",
+										":id",
+										"orders"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "42"
+										}
+									]
+								}
+							},
+							"code": 200,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "[]"
+						}
+					]
+				},
+				{
+					"name": "Create user",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/users"
+					},
+					"response": [
+						{
+							"id": "g-create-alice",
+							"name": "Created Alice",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": "{{baseUrl}}/users",
+								"body": {
+									"mode": "raw",
+									"raw": "{\"name\": \"alice\"}"
+								}
+							},
+							"code": 201,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\"name\":\"{{$body 'name' 'nobody'}}\",\"echo\":{{$body}}}"
+						},
+						{
+							"id": "h-create-bob",
+							"name": "Created Bob",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": "{{baseUrl}}/users",
+								"body": {
+									"mode": "raw",
+									"raw": "{\"name\":\"bob\"}"
+								}
+							},
+							"code": 201,
+							"status": "OK",
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\"bob\":true}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": "{{baseUrl}}/login"
+			},
+			"response": [
+				{
+					"id": "i-login",
+					"name": "Logged in",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"url": "{{baseUrl}}/login",
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "user",
+									"value": "ann"
+								},
+								{
+									"key": "pass",
+									"value": "x"
+								},
+								{
+									"key": "off",
+									"value": "1",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\"user\":\"{{$body 'user'}}\",\"missing\":\"{{$body 'nope'}}\"}"
+				},
+				{
+					"id": "j-upload",
+					"name": "Uploaded",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "multipart/form-data"
+							}
+						],
+						"url": "{{baseUrl}}/login",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "user",
+									"value": "ann",
+									"type": "text"
+								},
+								{
+									"key": "avatar",
+									"type": "file",
+									"src": "a.png"
+								}
+							]
+						}
+					},
+					"code": 202,
+					"status": "OK",
+					"_postman_previewlanguage": "text",
+					"header": [],
+					"body": "uploaded"
+				}
+			]
+		},
+		{
+			"name": "GraphQL",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": "{{baseUrl}}/graphql"
+			},
+			"response": [
+				{
+					"id": "k-gql",
+					"name": "Query",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/graphql",
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "{ me { id } }",
+								"variables": ""
+							}
+						}
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\"data\":{}}"
+				},
+				{
+					"id": "k2-gql",
+					"name": "Query with variables",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/graphql",
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query($a:Int){ x(a:$a) }",
+								"variables": "{\"a\":1}"
+							}
+						}
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\"data\":{\"v\":1}}"
+				}
+			]
+		},
+		{
+			"name": "Echo",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/echo/a/b"
+			},
+			"response": [
+				{
+					"id": "l-echo",
+					"name": "Echo",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/echo/a/b"
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "text",
+					"header": [
+						{
+							"key": "X-Echo",
+							"value": "{{$queryParams 'q'}}"
+						},
+						{
+							"key": "Content-Length",
+							"value": "999"
+						},
+						{
+							"key": "X-Off",
+							"value": "1",
+							"disabled": true
+						}
+					],
+					"body": "{{$queryParams}}|{{$queryParams 'q'}}|{{$queryParams 'none' 'dflt'}}|{{$pathSegments}}|{{$pathSegments '1'}}|{{$pathSegments '9'}}|{{$headers 'X-Multi'}}|{{$headers 'x-one'}}|{{$headers 'none' 'd'}}|{{unknown}}|{{$notAVariable}}"
+				}
+			]
+		},
+		{
+			"name": "Secure",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/secure"
+			},
+			"response": [
+				{
+					"id": "m-secure-v1",
+					"name": "V1",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Version",
+								"value": "1"
+							}
+						],
+						"url": "{{baseUrl}}/secure"
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "xml",
+					"header": [],
+					"body": "v1"
+				},
+				{
+					"id": "n-secure-v2",
+					"name": "V2",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Version",
+								"value": "2"
+							}
+						],
+						"url": "{{baseUrl}}/secure"
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "html",
+					"header": [],
+					"body": "v2"
+				}
+			]
+		},
+		{
+			"name": "Item",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/items/123"
+			},
+			"response": [
+				{
+					"id": "o-item",
+					"name": "Item",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/items/123"
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "text",
+					"header": [],
+					"body": "item"
+				},
+				{
+					"id": "p-item-teapot",
+					"name": "Teapot",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/items/123"
+					},
+					"code": 418,
+					"status": "OK",
+					"_postman_previewlanguage": "text",
+					"header": [],
+					"body": "teapot"
+				}
+			]
+		},
+		{
+			"name": "Pet",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/pets/<long>/Photo/"
+			},
+			"response": [
+				{
+					"id": "q-pet",
+					"name": "Pet",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/pets/<long>/Photo/"
+					},
+					"code": 200,
+					"status": "OK",
+					"_postman_previewlanguage": "",
+					"header": [],
+					"body": "pet"
+				}
+			]
+		},
+		{
+			"name": "No examples",
+			"request": {
+				"method": "GET",
+				"url": "{{baseUrl}}/none"
+			},
+			"response": []
+		},
+		{
+			"name": "Bare",
+			"request": "{{baseUrl}}/bare",
+			"response": [
+				{
+					"id": "r-bare",
+					"name": "Bare",
+					"body": "bare",
+					"code": 200,
+					"header": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.example.com{{prefix}}"
+		},
+		{
+			"key": "prefix",
+			"value": "/v1"
+		},
+		{
+			"key": "token",
+			"value": "collection-token"
+		},
+		{
+			"key": "userId",
+			"value": "defined",
+			"disabled": true
+		}
+	]
+}

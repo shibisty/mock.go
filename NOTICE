@@ -26,8 +26,28 @@ Ported code, by origin:
   Inc, Apache License 2.0 (third_party/prism.LICENSE): the normalization of OpenAPI 2/3
   and Postman documents, decycling, the YAML scalar rules (openapi/oas.go, openapi/load.go,
   openapi/postman.go).
-- postman-collection, postman-url-encoder — Copyright Postman Inc, Apache License 2.0
-  (same terms as Prism above): Postman collection reading in openapi/postman.go.
+- postman-collection, postman-url-encoder, http-reasons — Copyright Postman Inc, Apache
+  License 2.0 (same terms as Prism above): Postman collection reading in
+  openapi/postman.go, and the port of the Collection SDK (postman-collection 5.3.1) in
+  postman/internal/sdk, with http-reasons' status names; Postman's dynamic variables
+  (lib/superstring) in postman/dynamic.go.
+- openapi-to-postmanv2 (https://github.com/postmanlabs/openapi-to-postman) — Copyright
+  Postman Inc, Apache License 2.0 (same terms; testdata/postman/LICENSE.openapi-to-postman):
+  the OpenAPI to collection converter in postman/internal/o2p (libV2, its schema and
+  validation utilities, xmlSchemaFaker, js2xml), its patched json-schema-faker 0.5.0-rc15
+  bundle (with deref and randexp 0.4) in postman/internal/pmjsf; its test data
+  (testdata/postman/openapi-to-postman-specs.tar.gz) and Postman's collections recorded in
+  testdata/postman (scripts/fixtures/postman).
+- json-schema-merge-allof 0.8.1, json-schema-compare 0.2.2 — Copyright (c) 2017 Martin
+  Hansen, MIT; compute-lcm — Copyright (c) 2015 The Compute.io Authors, MIT:
+  postman/internal/mergeallof.
+- swagger2openapi 7.0.8, reftools, oas-schema-walker, oas-kit-common — Copyright (c) 2016
+  Mermade Software (Mike Ralphson), BSD 3-Clause License
+  (third_party/swagger2openapi.LICENSE): Swagger 2.0 conversion in postman/internal/o2p.
+- js-yaml — Copyright (C) 2011-2015 by Vitaly Puzrin, MIT: the YAML scalar and error rules
+  in postman/internal/o2p/yaml.go.
+- xml-js — Copyright (c) 2016-2017 Yousuf Almarzooqi, MIT: js2xml in
+  postman/internal/o2p/xml.go.
 - @stoplight/json-schema-ref-parser — Copyright (c) 2015 James Messinger, MIT:
   dereferencing in openapi/load.go.
 - @stoplight/json-schema-sampler — Copyright (c) 2021 Stoplight, MIT: openapi/sampler.go.
