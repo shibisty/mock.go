@@ -1,0 +1,22 @@
+====test====
+Server URL templates with enum and free variables
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+servers:
+  - url: "https://{env}.example.com/{version}"
+    variables:
+      env: {default: api, enum: [api, staging, api-eu]}
+      version: {default: v1}
+  - url: https://static.example.com
+paths:
+  /status:
+    get:
+      responses:
+        "200":
+          description: ok
+          content: {application/json: {example: {ok: true}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/status?__server=https://api-eu.example.com/v2' ; curl -s -i 'http://127.0.0.1:4010/status?__server=https://static.example.com' ; curl -s -i 'http://127.0.0.1:4010/status?__server=https://dev.example.com/v1'

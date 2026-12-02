@@ -1,0 +1,25 @@
+{
+    "$schema": "https://raw.githubusercontent.com/shibisty/gtr/main/schema/gtr.schema.json",
+    "name": "mock",
+    "version": "0.1.0",
+    "license": "MIT",
+    "repository": "github:shibisty/mock.go",
+    "engines": {
+        "go": ">=1.22"
+    },
+    "dependencies": {
+        "faker": "github:shibisty/faker.go#^0.3.0",
+        "go.yaml.in/yaml/v3": "~3.0.6"
+    },
+    "scripts": {
+        "test": "go test ./...",
+        "fixtures:msw": "bash scripts/fixtures/msw/export.sh",
+        "fixtures:prism": "bash scripts/fixtures/prism/export.sh",
+        "fixtures:data": "bash scripts/fixtures/data/export.sh",
+        "fixtures:oauth2": "bash scripts/fixtures/oauth2/export.sh",
+        "fixtures:google": "bash scripts/fixtures/google/export.sh",
+        "fixtures:stripe": "bash scripts/fixtures/stripe/export.sh",
+        "fixtures:openai": "bash scripts/fixtures/openai/export.sh",
+        "fixtures:github": "bash scripts/fixtures/github/export.sh"
+    }
+}

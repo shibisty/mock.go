@@ -1,0 +1,3 @@
+oauth2-mock-server v9.3.0 f86f0284292f3dab6adc1e209eafecc50e9fec99
+jose 6.2.12, basic-auth 3.0.0, Node.js v22.23.5
+exchanges.jsonl recorded by scripts/fixtures/oauth2/export.sh; keys/ copied from test/keys

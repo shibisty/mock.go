@@ -1,0 +1,30 @@
+====test====
+Bodies that cannot be serialized for their content type
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /text-object:
+    get:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: {a: 1}}}}
+  /binary-object:
+    get:
+      responses:
+        "200": {description: ok, content: {image/png: {example: {a: 1}}}}
+  /binary-string:
+    get:
+      responses:
+        "200": {description: ok, content: {application/octet-stream: {example: abc}}}
+  /xml-string:
+    get:
+      responses:
+        "200": {description: ok, content: {application/xml: {example: "<a>1</a>"}}}
+  /problem:
+    get:
+      responses:
+        "200": {description: ok, content: {application/problem+json: {example: {title: x}}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/text-object' ; curl -s -i 'http://127.0.0.1:4010/binary-object' ; curl -s -i 'http://127.0.0.1:4010/binary-string' ; curl -s -i 'http://127.0.0.1:4010/xml-string' ; curl -s -i 'http://127.0.0.1:4010/problem'

@@ -1,0 +1,17 @@
+====test====
+OPTIONS requests with and without preflight headers
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /c:
+    get:
+      responses:
+        "200": {description: ok, headers: {Access-Control-Allow-Origin: {schema: {type: string}, example: spec}}}
+    options:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: options}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i -X OPTIONS 'http://127.0.0.1:4010/c' -H 'Origin: https://a.com' ; curl -s -i -X OPTIONS 'http://127.0.0.1:4010/c' -H 'Origin: https://a.com' -H 'Access-Control-Request-Method: PUT' -H 'Access-Control-Request-Headers: x-a' ; curl -s -i 'http://127.0.0.1:4010/c' -H 'Origin: https://b.com' -H 'Access-Control-Expose-Headers: x-b'

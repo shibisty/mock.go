@@ -1,0 +1,44 @@
+====test====
+Security schemes of every kind, alternatives and optional security
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+security: [{cookieKey: []}]
+components:
+  securitySchemes:
+    cookieKey: {type: apiKey, in: cookie, name: sid}
+    queryKey: {type: apiKey, in: query, name: key}
+    basic: {type: http, scheme: Basic}
+    digest: {type: http, scheme: digest}
+    hoba: {type: http, scheme: hoba}
+    oidc: {type: openIdConnect, openIdConnectUrl: "https://example.com"}
+    mtls: {type: mutualTLS}
+    oauth: {type: oauth2, flows: {implicit: {authorizationUrl: "https://example.com", scopes: {read: r}}}}
+paths:
+  /cookie:
+    get:
+      responses: {"200": {description: ok}}
+  /alternatives:
+    get:
+      security: [{queryKey: [], basic: []}, {oidc: []}]
+      responses: {"200": {description: ok}}
+  /optional:
+    get:
+      security: [{digest: []}, {}]
+      responses: {"200": {description: ok}}
+  /unsupported:
+    get:
+      security: [{hoba: []}, {mtls: []}]
+      responses: {"200": {description: ok}}
+  /none:
+    get:
+      security: []
+      responses: {"200": {description: ok}}
+  /oauth:
+    get:
+      security: [{oauth: [read]}]
+      responses: {"200": {description: ok}, "401": {description: no, content: {application/json: {example: {error: unauthorized}}}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/cookie' -H 'Cookie: a=1; sid=xyz' ; curl -s -i 'http://127.0.0.1:4010/cookie' ; curl -s -i 'http://127.0.0.1:4010/alternatives?key=1' -H 'Authorization: Basic Zm9vOmJhcg==' ; curl -s -i 'http://127.0.0.1:4010/alternatives?key=1' -H 'Authorization: Basic notbase64' ; curl -s -i 'http://127.0.0.1:4010/alternatives' -H 'Authorization: Bearer t' ; curl -s -i 'http://127.0.0.1:4010/optional' ; curl -s -i 'http://127.0.0.1:4010/optional' -H 'Authorization: Digest username="a", realm="r", nonce="n", uri="/", response="x"' ; curl -s -i 'http://127.0.0.1:4010/optional' -H 'Authorization: Digest x' ; curl -s -i 'http://127.0.0.1:4010/unsupported' ; curl -s -i 'http://127.0.0.1:4010/none' ; curl -s -i 'http://127.0.0.1:4010/oauth'

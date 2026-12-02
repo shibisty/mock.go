@@ -1,0 +1,31 @@
+====test====
+OpenAPI 2 formData parameters and body examples
+====spec====
+swagger: "2.0"
+info: {title: t, version: "1"}
+paths:
+  /upload:
+    post:
+      consumes: [multipart/form-data, application/x-www-form-urlencoded]
+      parameters:
+        - {name: title, in: formData, type: string, required: true, description: The title}
+        - {name: tags, in: formData, type: array, items: {type: string}, collectionFormat: pipes}
+        - {name: n, in: formData, type: integer, maximum: 3}
+      responses:
+        "200": {description: ok, examples: {text/plain: done}}
+  /json:
+    post:
+      consumes: [application/json]
+      produces: [application/json]
+      parameters:
+        - {name: body, in: body, required: true, schema: {type: object, required: [a], properties: {a: {type: integer}}, example: {a: 1}}}
+        - {name: X-Trace, in: header, type: string, x-deprecated: true}
+        - {name: limit, in: query, type: integer, allowEmptyValue: false}
+        - {name: ids, in: query, type: array, items: {type: integer}, collectionFormat: multi}
+      responses:
+        "200": {description: ok, schema: {type: array, items: {type: integer}, x-examples: {application/json: [1, 2]}}}
+        default: {description: err, schema: {type: object}, examples: {application/json: {err: 1}, text/plain: oops}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i -X POST 'http://127.0.0.1:4010/upload' -H 'Content-Type: application/x-www-form-urlencoded' -d 'tags=a|b&n=4' ; curl -s -i -X POST 'http://127.0.0.1:4010/json' -H 'Content-Type: application/json' -H 'X-Trace: 1' -d '{"a":"x"}' ; curl -s -i -X POST 'http://127.0.0.1:4010/json?limit=&ids=1&ids=z' -H 'Content-Type: application/json' -d '{"a":1}' ; curl -s -i -X POST 'http://127.0.0.1:4010/json?__code=500' -H 'Content-Type: application/json' -H 'Accept: text/plain' -d '{"a":1}'

@@ -1,0 +1,33 @@
+{"step":"openid-configuration","ok":true,"detail":["issuer","authorization_endpoint","device_authorization_endpoint","token_endpoint","userinfo_endpoint","revocation_endpoint","jwks_uri","response_types_supported","response_modes_supported","subject_types_supported","id_token_signing_alg_values_supported","scopes_supported","token_endpoint_auth_methods_supported","claims_supported","code_challenge_methods_supported","grant_types_supported","authorization_response_iss_parameter_supported"]}
+{"step":"authorization: generateAuthUrl and the redirect","ok":true,"detail":{"params":["authuser","code","iss","prompt","scope","state"],"scope":"openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile"}}
+{"step":"getToken: code exchange with PKCE","ok":true,"detail":["access_token","expiry_date","id_token","refresh_token","scope","token_type"]}
+{"step":"getToken: the code again is invalid_grant","ok":true,"detail":"invalid_grant"}
+{"step":"verifyIdToken (Google certificates)","ok":true,"detail":["iss","azp","aud","sub","at_hash","email","email_verified","nonce","name","given_name","family_name","picture","iat","exp"]}
+{"step":"verifyIdToken: another audience is rejected","ok":true,"detail":"Wrong recipient, payload audience != requiredAudience"}
+{"step":"ID token against the JWK set","ok":true,"detail":{"keys":2,"members":["use","e","alg","n","kty","kid"],"cacheControl":"public, max-age=21600, must-revalidate, no-transform"}}
+{"step":"getTokenInfo","ok":true,"detail":["access_type","aud","azp","email","email_verified","exp","expiry_date","scopes","sub"]}
+{"step":"userinfo (OpenID Connect)","ok":true,"detail":["sub","name","given_name","family_name","picture","email","email_verified"]}
+{"step":"userinfo (oauth2 v2)","ok":true,"detail":["id","email","verified_email","name","given_name","family_name","picture"]}
+{"step":"refresh: getAccessToken with an expired access token","ok":true,"detail":["access_token","expiry_date","id_token","refresh_token","scope","token_type"]}
+{"step":"revokeToken, then tokeninfo fails","ok":true,"detail":"invalid_token"}
+{"step":"refresh with an unknown token is invalid_grant","ok":true,"detail":"invalid_grant"}
+{"step":"service account: access token (JWT bearer)","ok":true,"detail":["access_token","expiry_date","id_token","refresh_token","token_type"]}
+{"step":"service account: ID token (target_audience)","ok":true,"detail":["aud","azp","email","email_verified","exp","iat","iss","sub"]}
+{"step":"service account: no scope is invalid_scope","ok":true,"detail":"invalid_scope: Invalid OAuth scope or ID token audience provided."}
+{"exchange":{"method":"GET","url":"https://accounts.google.com/.well-known/openid-configuration","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"GET","url":"https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=openid%20email%20profile&state=st-1&nonce=n-0394852&code_challenge_method=S256&code_challenge=W_ngaOHiBZJ4TMDNcq83zDLVRgl-dUGRr1eQUeTwWxk&prompt=consent&response_type=code&client_id=1234987819200-mock.apps.googleusercontent.com&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fcallback","contentType":null,"body":null,"status":302}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"client_id=1234987819200-mock.apps.googleusercontent.com&code_verifier=…&code=…&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fcallback&client_secret=secret","status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"client_id=1234987819200-mock.apps.googleusercontent.com&code_verifier=…&code=…&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fcallback&client_secret=secret","status":400}}
+{"exchange":{"method":"GET","url":"https://www.googleapis.com/oauth2/v1/certs","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"GET","url":"https://www.googleapis.com/oauth2/v3/certs","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/tokeninfo","contentType":"application/x-www-form-urlencoded;charset=UTF-8","body":null,"status":200}}
+{"exchange":{"method":"GET","url":"https://openidconnect.googleapis.com/v1/userinfo","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"GET","url":"https://www.googleapis.com/oauth2/v2/userinfo","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"refresh_token=…&client_id=1234987819200-mock.apps.googleusercontent.com&client_secret=secret&grant_type=refresh_token","status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/revoke?token=…","contentType":null,"body":null,"status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/tokeninfo","contentType":"application/x-www-form-urlencoded;charset=UTF-8","body":null,"status":400}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"refresh_token=…&client_id=1234987819200-mock.apps.googleusercontent.com&client_secret=secret&grant_type=refresh_token","status":400}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=…","status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/tokeninfo","contentType":"application/x-www-form-urlencoded;charset=UTF-8","body":null,"status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=…","status":200}}
+{"exchange":{"method":"POST","url":"https://oauth2.googleapis.com/token","contentType":null,"body":"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=…","status":400}}

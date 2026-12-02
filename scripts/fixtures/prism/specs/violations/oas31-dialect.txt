@@ -1,0 +1,28 @@
+====test====
+OpenAPI 3.1 documents with a 2020-12 dialect
+====spec====
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info: {title: t, version: "1"}
+paths:
+  /d:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {a: {type: string}}
+              unevaluatedProperties: false
+              dependentRequired: {a: [b]}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {type: array, prefixItems: [{type: integer}], items: false}
+              example: [1, 2]
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i -X POST 'http://127.0.0.1:4010/d' -H 'Content-Type: application/json' -d '{"a":"x","c":1}'

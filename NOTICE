@@ -1,0 +1,175 @@
+mock.go is a port of Mock Service Worker (https://github.com/mswjs/msw) and Prism
+(https://github.com/stoplightio/prism) to Go.
+
+The ported code and the test fixtures in testdata/ are derived from the projects below.
+
+Ported code, by origin:
+- Mock Service Worker (msw), @msw/url, @mswjs/interceptors, headers-polyfill —
+  Copyright (c) 2018–present Artem Zakharchenko, MIT (text below): handlers, request
+  matching (internal/urlpattern), responses, the server, the utilities in util.go.
+- graphql-js (https://github.com/graphql/graphql-js) — Copyright (c) GraphQL Contributors,
+  MIT (same terms as below): the lexer and parser in internal/graphql.
+- @mswjs/http-middleware (https://github.com/mswjs/http-middleware) — Copyright (c) 2021–present
+  Artem Zakharchenko, MIT (same terms as below): the HTTP server mode in httpserver.go.
+- whatwg-url (https://github.com/jsdom/whatwg-url) — Copyright (c) Sebastian Mayr, MIT
+  (same terms as below): the URL parser in internal/whatwg.
+- cookie (https://github.com/jshttp/cookie) — Copyright (c) 2012-2014 Roman Shtylman,
+  Copyright (c) 2015 Douglas Christopher Wilson, MIT (same terms as below): parseCookies
+  in util.go.
+- web-platform-tests (https://github.com/web-platform-tests/wpt) — Copyright ©
+  web-platform-tests contributors, 3-Clause BSD License (third_party/wpt.LICENSE):
+  internal/whatwg/testdata/urltestdata.json.
+- Prism (prism-http, prism-http-server, prism-core) — Copyright 2019 Stoplight Inc,
+  Apache License 2.0 (third_party/prism.LICENSE): the openapi package (routing, response
+  negotiation, request and response validation, security checks, the HTTP layer).
+- @stoplight/http-spec, @stoplight/json, @stoplight/yaml-ast-parser — Copyright Stoplight
+  Inc, Apache License 2.0 (third_party/prism.LICENSE): the normalization of OpenAPI 2/3
+  and Postman documents, decycling, the YAML scalar rules (openapi/oas.go, openapi/load.go,
+  openapi/postman.go).
+- postman-collection, postman-url-encoder — Copyright Postman Inc, Apache License 2.0
+  (same terms as Prism above): Postman collection reading in openapi/postman.go.
+- @stoplight/json-schema-ref-parser — Copyright (c) 2015 James Messinger, MIT:
+  dereferencing in openapi/load.go.
+- @stoplight/json-schema-sampler — Copyright (c) 2021 Stoplight, MIT: openapi/sampler.go.
+- @stoplight/json-schema-generator — Copyright (c) 2014 krg7880, MIT: schema inference in
+  openapi/postman.go.
+- @stoplight/json-schema-merge-allof — MIT (Martin Hansen): mergeAllOf in
+  openapi/validate.go.
+- json-schema-faker (https://github.com/json-schema-faker/json-schema-faker) — Copyright
+  (c) 2014-2021 Alvaro Cabrera, MIT: internal/jsf; the schemas of its
+  test suite feed testdata/prism/jsf.jsonl.
+- randexp, ret, drange — Copyright (C) 2011 by fent, MIT: internal/jsf/randexp.go.
+- seedrandom — Copyright 2019 David Bau, MIT: internal/jsf/seedrandom.go.
+- jsonpath-plus — Copyright (c) 2011-2019 Stefan Goessner, Subbu Allamaraju, Mike Brevoort,
+  Robert Krahn, Brett Zamir, Richard Schneider, MIT: the JSONPath subset in
+  internal/jsf/extensions.go.
+- Ajv and ajv-formats — Copyright (c) 2015-2021 Evgeny Poberezkin, MIT: internal/ajv.
+- negotiator, accepts, content-type, media-typer, type-is — Copyright (c) 2012-2015
+  Federico Romero, Isaac Z. Schlueter, Jonathan Ong, Douglas Christopher Wilson, MIT:
+  openapi/mediatype.go.
+- micri — Copyright (c) 2019 Olli Vanhoja, Copyright (c) 2018 ZEIT, Inc., MIT: response
+  sending and errors in openapi/server.go.
+- fast-xml-builder — Copyright (c) Natural Intelligence, MIT: openapi/xml.go.
+- uri-template-lite — Copyright (c) 2014-2019 Lauri Rooden, MIT: path parameter matching
+  in openapi/validate.go.
+- @msw/data (https://github.com/mswjs/data) — Copyright (c) 2020–present Artem Zakharchenko,
+  MIT (same terms as MSW below): the data package; its tests feed
+  testdata/data/collections.jsonl. rettime — Copyright (c) 2024–present Artem Zakharchenko,
+  MIT: the hooks emitter in data/hooks.go. es-toolkit — Copyright (c) 2024 Viva Republica,
+  Inc, MIT: get/set/unset semantics in data/values.go.
+- mutative (https://github.com/unadlib/mutative) — Copyright (c) 2022 Michael Lin, MIT:
+  drafts and patches in data/draft.go.
+- V8's Array.prototype.sort (third_party/v8/builtins/array-sort.tq), derived from CPython's
+  listsort — Copyright (c) 2001-2026 Python Software Foundation, PSF License Agreement
+  (third_party/python.LICENSE): data/timsort.go.
+- oauth2-mock-server (https://github.com/axa-group/oauth2-mock-server) — Copyright (c) AXA
+  Assistance France, MIT (same terms as MSW below): the oauth2 package and cmd/mock's
+  oauth2 command; its test keys are copied to testdata/oauth2/keys, and its server's
+  answers are recorded in testdata/oauth2/exchanges.jsonl.
+- jose (https://github.com/panva/jose) — Copyright (c) 2018 Filip Skokan, MIT: JWK import
+  and export, JWS signing and verification in oauth2/jwk.go and oauth2/jws.go, and their
+  error messages.
+- basic-auth (https://github.com/jshttp/basic-auth) — Copyright (c) 2013 TJ Holowaychuk,
+  Copyright (c) 2014 Jonathan Ong, Copyright (c) 2015-2016 Douglas Christopher Wilson, MIT:
+  basicAuth in oauth2/http.go.
+- gapic-showcase (https://github.com/googleapis/gapic-showcase) — Copyright 2022 Google
+  LLC, Apache License 2.0 (same terms as Prism above): the canonical code ↔ HTTP status
+  mapping, the error response layout and the paging error messages in google/; its error
+  response and mapping tests in google/google_test.go.
+- googleapis (https://github.com/googleapis/googleapis) — Copyright Google LLC, Apache
+  License 2.0 (same terms as Prism above): google/rpc/code.proto and
+  google/rpc/error_details.proto in google/code.go and google/details.go.
+- protobuf-go (https://github.com/protocolbuffers/protobuf-go) — Copyright 2018 The Go
+  Authors, 3-Clause BSD License (third_party/go.LICENSE): the JSON format of
+  google.protobuf.Duration in google/details.go.
+- Toxiproxy (https://github.com/Shopify/toxiproxy) — Copyright (c) 2014 Shopify, MIT (same
+  terms as MSW below): the toxiproxy package and its tests, cmd/mock's toxiproxy command.
+- gopkg.in/tomb.v1 — Copyright (c) 2011 Gustavo Niemeyer, 3-Clause BSD License: the API of
+  internal/tomb. zerolog (https://github.com/rs/zerolog) — Copyright (c) 2017 Olivier
+  Poitrey, MIT: the API and output of internal/zerolog.
+- golang.org/x/time (https://github.com/golang/time) — Copyright 2009 The Go Authors,
+  3-Clause BSD License (third_party/go.LICENSE): internal/rate and its tests.
+- stripe-mock (https://github.com/stripe/stripe-mock) — Copyright (c) 2014- Stripe, Inc.,
+  MIT (text in presets/stripe/internal/LICENSE.stripe-mock): presets/stripe and its
+  tests, with Stripe's OpenAPI specifications and fixtures (from
+  https://github.com/stripe/openapi, MIT, Stripe) in presets/stripe/internal/embedded.
+- jsschema, jsval, jsref, jspointer, structinfo (https://github.com/lestrrat-go) —
+  Copyright (c) 2016 lestrrat, MIT (texts in presets/stripe/internal/third_party/*/LICENSE):
+  presets/stripe/internal/third_party, as vendored by stripe-mock. github.com/pkg/errors —
+  Copyright (c) 2015 Dave Cheney, 2-Clause BSD: the API of third_party/errors. testify —
+  Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors, MIT: the API of
+  presets/stripe/internal/testutil. pdebug (lestrrat, MIT): the API of third_party/pdebug.
+- openai-python (https://github.com/openai/openai-python) — Copyright 2026 OpenAI, Apache
+  License 2.0 (same terms as Prism above): its api_reference/openapi.transformed.yml,
+  gzipped in presets/openai/openapi.yml.gz; its tests are only run by
+  scripts/fixtures/openai to record testdata/openai/exchanges.jsonl.
+- @octokit/fixtures (https://github.com/octokit/fixtures) — Copyright (c) 2017 Gregor
+  Martynus, MIT (text in presets/github/LICENSE.octokit-fixtures): its scenarios, in
+  presets/github/scenarios. @octokit/fixtures-server
+  (https://github.com/octokit/fixtures-server) — Copyright (c) 2017-2018 Octokit
+  contributors, MIT (presets/github/LICENSE.octokit-fixtures-server): presets/github's
+  server and CLI. nock (https://github.com/nock/nock) — Copyright (c) 2011-2019 Pedro
+  Teixeira and other contributors, MIT (presets/github/LICENSE.nock): presets/github's
+  request matching.
+- google-discovery-to-swagger (https://github.com/APIs-guru/google-discovery-to-swagger) —
+  Copyright (c) 2015 APIs-guru, MIT (text in google/discovery/LICENSE.google-discovery-to-swagger):
+  google/discovery, with the behaviour of the libraries it uses (lodash, jsonpath, traverse,
+  deep-sort-object, json-schema-compatibility, mime-lookup, urijs; all MIT). mime-db —
+  Copyright (c) 2014 Jonathan Ong, MIT
+  (google/discovery/LICENSE.mime-db): its list of media types in google/discovery/mimedb.go.
+- google-api-go-client (https://github.com/googleapis/google-api-go-client) — Copyright (c)
+  2011 Google Inc., BSD 3-Clause (presets/google/discovery/LICENSE.google-api-go-client): the
+  Discovery documents of Google's APIs, gzipped in presets/google/discovery. googleapis-common
+  (Apache License 2.0, Google LLC) is only run by scripts/fixtures/google to record
+  testdata/google/api-calls.jsonl; google-auth-library (Apache License 2.0, Google LLC) is
+  only run by scripts/fixtures/google to record testdata/google/signin.jsonl.
+- stripe-python (MIT, Stripe) is only run by scripts/fixtures/stripe to record
+  testdata/stripe/exchanges.jsonl.
+- google-gax, googleapis-common, gaxios (Apache License 2.0, Google LLC) are only run by
+  scripts/fixtures/google to record testdata/google/clients.jsonl.
+- parse-multipart-data — Copyright Ignacio Mazzara, MIT; parse-prefer-header — Copyright
+  (c) 2016 Patrick Paskaris, MIT: openapi/validate.go, openapi/server.go.
+
+------------------------------------------------------------------------------------------
+Mock Service Worker (msw) and @msw/url — testdata/msw
+
+MIT License
+
+Copyright (c) 2018–present Artem Zakharchenko
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------
+Prism — testdata/prism
+
+Copyright 2019 Stoplight Inc
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+these files except in compliance with the License. A copy of the License is in
+third_party/prism.LICENSE; it is also available at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+testdata/prism/harness is an unmodified copy of Prism's test-harness/specs.
+testdata/prism/recorded.jsonl records Prism's answers to those specs; extra.jsonl,
+ajv.jsonl and sampler.jsonl record Prism's answers to mock.go's own cases.
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied. See the License for the specific language governing
+permissions and limitations under the License.

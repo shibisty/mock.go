@@ -1,0 +1,10 @@
+{
+  "name": "mock-go-google-fixtures",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "google-auth-library": "11.3.4",
+    "google-gax": "6.17.0",
+    "googleapis-common": "9.3.1"
+  }
+}

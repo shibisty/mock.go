@@ -1,0 +1,20 @@
+====test====
+Postman OAuth 1.0 parameters sent in the query
+====spec====
+{
+  "info": {"name": "OAuth1"},
+  "item": [
+    {
+      "request": {
+        "url": {"path": ["signed"]},
+        "method": "GET",
+        "auth": {"type": "oauth1", "oauth1": [{"key": "signatureMethod", "value": "PLAINTEXT"}, {"key": "timestamp", "value": "123"}]}
+      },
+      "response": [{"code": 200, "header": [{"key": "Content-Type", "value": "application/json"}], "body": "1"}]
+    }
+  ]
+}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/signed?oauth_consumer_key=a&oauth_token=b&oauth_signature_method=c&oauth_timestamp=d&oauth_nonce=e&oauth_version=f&oauth_signature=g' ; curl -s -i 'http://127.0.0.1:4010/signed'

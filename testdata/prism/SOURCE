@@ -1,0 +1,4 @@
+prism v5.16.0 73178a7f6c2d262dbbf4705cbef0ae0debabd573
+harness/ is a copy of test-harness/specs (Apache-2.0, see NOTICE)
+json-schema-faker v0.5.8 7446c2f464e04723d7a1f3578684935b5e6f3602
+recorded.jsonl, extra.jsonl, ajv.jsonl, sampler.jsonl and jsf.jsonl recorded by scripts/fixtures/prism/export.sh

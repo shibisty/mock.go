@@ -1,0 +1,66 @@
+====test====
+Postman collections: variables, folders, inherited auth, URL strings and merged items
+====spec====
+{
+  "info": {"name": "Features"},
+  "variable": [{"key": "base", "value": "https://api.example.com"}, {"id": "ver", "value": "v2"}],
+  "auth": {"type": "apikey", "apikey": [{"key": "key", "value": "token"}, {"key": "in", "value": "query"}]},
+  "item": [
+    {
+      "name": "Folder",
+      "auth": {"type": "hawk"},
+      "item": [
+        {
+          "name": "Hawk item",
+          "request": {"url": "{{base}}/{{ver}}/hawk/:id?verbose=1&flag", "method": "GET"},
+          "response": [{"code": 200, "header": "Content-Type: text/plain", "body": "hawk"}]
+        }
+      ]
+    },
+    {
+      "name": "Key item",
+      "request": {
+        "url": {"raw": "{{base}}/items", "host": ["api", "example", "com"], "path": "/items", "query": [{"key": "page", "value": "1"}]},
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+        "body": {"mode": "urlencoded", "urlencoded": [{"key": "a", "value": "1", "description": "first"}, {"key": "b", "value": "2"}]}
+      },
+      "response": [
+        {"code": 201, "header": [{"key": "Content-Type", "value": "application/json"}], "body": "[{\"id\": 1, \"tags\": [\"a\"]}, {\"id\": 2.5, \"tags\": []}]", "cookie": [{"name": "sid", "value": "1", "path": "/", "httpOnly": true}]},
+        {"code": 201, "header": [{"key": "Content-Type", "value": "application/json"}], "body": "{\"other\": true}"}
+      ]
+    },
+    {
+      "name": "Key item again",
+      "request": {"url": "{{base}}/items", "method": "POST"},
+      "response": [{"code": 400, "header": [{"key": "Content-Type", "value": "application/xml"}], "body": "<e/>"}]
+    },
+    {
+      "name": "OAuth1",
+      "request": {
+        "url": "{{base}}/oauth1",
+        "method": "GET",
+        "auth": {"type": "oauth1", "oauth1": [{"key": "addParamsToHeader", "value": true}, {"key": "version", "value": "1.0"}]}
+      },
+      "response": [{"code": 200, "body": "no content type"}]
+    },
+    {
+      "name": "OAuth2 in query",
+      "request": {
+        "url": "{{base}}/oauth2",
+        "method": "GET",
+        "auth": {"type": "oauth2", "oauth2": [{"key": "addTokenTo", "value": "queryParams"}]}
+      },
+      "response": [{"code": 200, "header": [{"key": "Content-Type", "value": "application/json"}], "body": "not json"}]
+    },
+    {
+      "name": "No auth",
+      "request": {"url": "{{base}}/open", "method": "GET", "auth": {"type": "noauth"}},
+      "response": []
+    }
+  ]
+}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/v2/hawk/1?verbose=1&flag' -H 'Authorization: Hawk id=1' ; curl -s -i 'http://127.0.0.1:4010/v2/hawk/1' ; curl -s -i -X POST 'http://127.0.0.1:4010/items?page=1&key=token' -H 'Content-Type: application/x-www-form-urlencoded' -d 'a=1&b=2' ; curl -s -i -X POST 'http://127.0.0.1:4010/items?page=1' -H 'Accept: application/xml' ; curl -s -i 'http://127.0.0.1:4010/oauth1?key=t' -H 'Authorization: OAuth x' ; curl -s -i 'http://127.0.0.1:4010/oauth2?access_token=t&key=t' ; curl -s -i 'http://127.0.0.1:4010/open'

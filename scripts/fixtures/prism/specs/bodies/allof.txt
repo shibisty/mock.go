@@ -1,0 +1,25 @@
+====test====
+allOf schemas are merged before validating bodies
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  required: [name]
+                  properties: {name: {type: string, minLength: 2}}
+                - type: object
+                  required: [kind]
+                  properties: {kind: {type: string, enum: [cat, dog]}, name: {maxLength: 4}}
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i -X POST 'http://127.0.0.1:4010/pets' -H 'Content-Type: application/json' -d '{"name":"abcdef","kind":"cow"}' ; curl -s -i -X POST 'http://127.0.0.1:4010/pets' -H 'Content-Type: application/json' -d '{}'

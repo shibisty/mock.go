@@ -1,0 +1,2 @@
+web-platform-tests url/resources at cfb4a4b0bb480522d095557b16d86a15d6897e35
+(the commit jsdom/whatwg-url 17.3.0 tests against), 3-Clause BSD License, see NOTICE.

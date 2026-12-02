@@ -1,0 +1,39 @@
+====test====
+YAML scalars, anchors and quoted keys
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+x-shared: &shared
+  description: ok
+  content:
+    application/json:
+      example:
+        hex: 0x1F
+        octal: 0o17
+        exp: 1e3
+        plus: +5
+        inf: .inf
+        nan: .NaN
+        yes: yes
+        true: True
+        nil: ~
+        empty:
+        date: 2020-01-01
+        quoted: "123"
+        block: |
+          line one
+          line two
+        folded: >
+          folded
+          text
+        200: numeric key
+        1.50: float key
+paths:
+  /y:
+    get:
+      responses:
+        "200": *shared
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/y'

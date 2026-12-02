@@ -1,0 +1,26 @@
+====test====
+Concrete paths win over templated ones; scores order candidates
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /pets/{id}:
+    get:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: templated}}}
+  /pets/mine:
+    get:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: concrete}}}
+  /pets/{id}.json:
+    get:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: suffix}}}
+  /a b/c%20d:
+    get:
+      responses:
+        "200": {description: ok, content: {text/plain: {example: encoded}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/pets/mine' ; curl -s -i 'http://127.0.0.1:4010/pets/7' ; curl -s -i 'http://127.0.0.1:4010/pets/7.json' ; curl -s -i 'http://127.0.0.1:4010/a%20b/c%2520d' ; curl -s -i 'http://127.0.0.1:4010/pets' ; curl -s -i -X DELETE 'http://127.0.0.1:4010/pets/1'

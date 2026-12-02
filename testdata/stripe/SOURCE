@@ -1,0 +1,3 @@
+stripe-mock v0.206.0 98674a1b9d73cf90a8fca732fafdcd185e03db6a
+stripe-python v16.0.0 29363094b09a67f8b1b50f577b463edbbb27ec9a, API version 2026-09-30.endive, Python 3.13.18, Node.js v22.23.5
+exchanges.jsonl recorded by scripts/fixtures/stripe/export.sh

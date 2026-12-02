@@ -1,0 +1,20 @@
+====test====
+Accept headers with wildcards, parameters and q values
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /n:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json: {example: {kind: json}}
+            application/vnd.api+json: {example: {kind: vnd}}
+            text/csv: {example: "a,b"}
+            "application/xml": {example: {kind: xml, list: [1, 2], nested: {x: null, "#text": "t"}, empty: ""}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: text/*' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: application/vnd.api+json;q=0.5, application/json;q=0.9' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: application/json;version=2' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: application/xml' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: image/png' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: */*;q=0' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: application/*' ; curl -s -i 'http://127.0.0.1:4010/n' -H 'Accept: '

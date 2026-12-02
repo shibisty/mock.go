@@ -1,0 +1,27 @@
+====test====
+OpenAPI 2 security with an empty alternative
+====spec====
+swagger: "2.0"
+info: {title: t, version: "1"}
+securityDefinitions:
+  key: {type: apiKey, in: header, name: X-Key}
+  cookie: {type: apiKey, in: cookie, name: c}
+  oauth: {type: oauth2, flow: password, tokenUrl: "https://x", scopes: {a: a}}
+  bad: {type: oauth2, flow: unknown}
+security: [{key: []}, {}]
+paths:
+  /a:
+    get:
+      responses: {"200": {description: ok}}
+  /b:
+    get:
+      security: [{cookie: []}]
+      responses: {"200": {description: ok}}
+  /c:
+    get:
+      security: [{oauth: [a]}, {bad: []}]
+      responses: {"200": {description: ok}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/a' ; curl -s -i 'http://127.0.0.1:4010/a' -H 'Authorization: Basic x' ; curl -s -i 'http://127.0.0.1:4010/b' ; curl -s -i 'http://127.0.0.1:4010/c'

@@ -1,0 +1,28 @@
+====test====
+Path parameters in label and matrix styles
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /label/{ids}:
+    get:
+      parameters:
+        - {name: ids, in: path, required: true, style: label, explode: true, schema: {type: array, items: {type: integer}}}
+      responses:
+        "200": {description: ok}
+  /matrix/{color}:
+    get:
+      parameters:
+        - {name: color, in: path, required: true, style: matrix, schema: {type: array, items: {type: string, enum: [red, blue]}}}
+      responses:
+        "200": {description: ok}
+  /simple/{obj}:
+    get:
+      parameters:
+        - {name: obj, in: path, required: true, explode: true, schema: {type: object, properties: {a: {type: integer}}}}
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/label/.1.2.x' ; curl -s -i 'http://127.0.0.1:4010/matrix/;color=green'

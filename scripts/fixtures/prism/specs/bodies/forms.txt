@@ -1,0 +1,37 @@
+====test====
+Form bodies: urlencoded and multipart validation with encodings
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /form:
+    post:
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, maxLength: 4}
+                age: {type: integer}
+                tags: {type: array, items: {type: string}, maxItems: 1}
+                ids: {type: array, items: {type: integer}}
+                items: {type: array, items: {type: object}}
+            encoding:
+              tags: {style: form, explode: false}
+              ids: {style: pipeDelimited}
+              items: {style: form}
+              name: {style: form, allowReserved: false}
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: {type: string, format: binary}
+                count: {type: integer, minimum: 5}
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i -X POST 'http://127.0.0.1:4010/form' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'name=abcdef&age=x&tags=a,b&ids=1|y&items=%7B%22a%22%3A1%7D' ; curl -s -i -X POST 'http://127.0.0.1:4010/form' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'name=a%2Fb&age=3' ; curl -s -i -X POST 'http://127.0.0.1:4010/form' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'age=1&items=%7B%22a%22%3A1&items=2' ; curl -s -i -X POST 'http://127.0.0.1:4010/form' -F 'count=3' -F 'file=abc' ; curl -s -i -X POST 'http://127.0.0.1:4010/form' -H 'Content-Type: multipart/form-data' --data-raw 'count=1' ; curl -s -i -X POST 'http://127.0.0.1:4010/form' -H 'Content-Type: text/plain' -d 'x'

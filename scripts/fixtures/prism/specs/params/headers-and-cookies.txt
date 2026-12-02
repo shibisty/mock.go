@@ -1,0 +1,20 @@
+====test====
+Header parameters with arrays, objects and case-insensitive names
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /h:
+    get:
+      parameters:
+        - {name: X-Ids, in: header, required: true, schema: {type: array, items: {type: integer}}}
+        - {name: X-Obj, in: header, explode: true, schema: {type: object, properties: {a: {type: integer}}}}
+        - {name: X-Plain, in: header, schema: {type: object}}
+        - {name: X-Num, in: header, schema: {type: number, maximum: 10}}
+        - {name: session, in: cookie, required: true, schema: {type: string}}
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/h' -H 'x-ids: 1,a' -H 'X-Obj: a=b' -H 'X-Plain: k,v,z' -H 'X-Num: 11' ; curl -s -i 'http://127.0.0.1:4010/h' -H 'X-IDS: 1,2' -H 'X-Obj: a=2' -H 'X-Plain: k' -H 'Cookie: session=1'

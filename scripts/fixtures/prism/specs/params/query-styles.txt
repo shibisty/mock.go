@@ -1,0 +1,22 @@
+====test====
+Query parameters in form, delimited and deepObject styles
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /search:
+    get:
+      parameters:
+        - {name: tags, in: query, schema: {type: array, items: {type: integer}, maxItems: 2}}
+        - {name: ids, in: query, explode: true, schema: {type: array, items: {type: integer}}}
+        - {name: pipes, in: query, style: pipeDelimited, schema: {type: array, items: {type: string}, minItems: 3}}
+        - {name: spaces, in: query, style: spaceDelimited, schema: {type: array, minItems: 2}}
+        - {name: filter, in: query, style: deepObject, schema: {type: object, properties: {min: {type: integer}, max: {type: integer}, sizes: {type: array, items: {type: integer}}}}}
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 2}}
+        - {name: old, in: query, deprecated: true, schema: {type: string}}
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/search?tags=1,2,3&ids=1&ids=x&pipes=a|b&spaces=a%20b&filter[min]=x&filter[max]=3&filter[sizes][0]=1&filter[sizes][1]=y&q=a&old=1' ; curl -s -i 'http://127.0.0.1:4010/search?q=&tags=1' ; curl -s -i 'http://127.0.0.1:4010/search?Q=ok'

@@ -1,0 +1,18 @@
+====test====
+OpenAPI 2 schemes, host and basePath become servers matched by __server
+====spec====
+swagger: "2.0"
+info: {title: t, version: "1"}
+schemes: [http, https]
+host: Example.com:443
+basePath: /v1
+paths:
+  /pets:
+    get:
+      produces: [application/json]
+      responses:
+        "200": {description: ok, schema: {type: string, example: pets}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/pets?__server=http://example.com:443/v1' ; curl -s -i 'http://127.0.0.1:4010/pets?__server=https://example.com/v1' ; curl -s -i 'http://127.0.0.1:4010/pets?__server=https://other.com' ; curl -s -i 'http://127.0.0.1:4010/pets'

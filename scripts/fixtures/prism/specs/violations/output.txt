@@ -1,0 +1,23 @@
+====test====
+Response violations: status codes, headers and media types
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /out:
+    get:
+      responses:
+        "200":
+          description: ok
+          headers:
+            X-Count: {required: true, schema: {type: integer}, example: abc}
+          content:
+            application/json;charset=utf-8: {schema: {type: object, required: [a]}, example: {b: 1}}
+        "404":
+          description: missing
+          content:
+            application/json: {schema: {type: string}, example: 5}
+====server====
+mock -p 4010 ${document} --errors
+====command====
+curl -s -i 'http://127.0.0.1:4010/out' ; curl -s -i 'http://127.0.0.1:4010/out?__code=404' ; curl -s -i 'http://127.0.0.1:4010/out?__code=500'

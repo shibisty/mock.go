@@ -1,0 +1,22 @@
+====test====
+Prefer header and __ query parameters that do not decode
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /p:
+    get:
+      responses:
+        "200":
+          description: ok
+          content: {application/json: {examples: {a: {value: 1}, b: {value: 2}}}}
+        "2XX":
+          description: range
+          content: {application/json: {example: range}}
+        default:
+          description: other
+          content: {application/json: {example: default}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/p' -H 'Prefer: code=abc' ; curl -s -i 'http://127.0.0.1:4010/p' -H 'Prefer: dynamic=maybe, code=200' ; curl -s -i 'http://127.0.0.1:4010/p' -H 'Prefer: code' ; curl -s -i 'http://127.0.0.1:4010/p' -H 'Prefer: example=b' ; curl -s -i 'http://127.0.0.1:4010/p?__code=201' ; curl -s -i 'http://127.0.0.1:4010/p?__code=503' ; curl -s -i 'http://127.0.0.1:4010/p?__example=a&__example=b' ; curl -s -i 'http://127.0.0.1:4010/p' -H 'Prefer: code=200; example="b"'

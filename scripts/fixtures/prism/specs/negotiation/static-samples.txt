@@ -1,0 +1,52 @@
+====test====
+Bodies sampled from schemas without examples
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /s:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: string, format: uuid}
+                  ownerId: {type: string, format: uuid}
+                  email: {type: string, format: email}
+                  site: {type: string, format: uri}
+                  day: {type: string, format: date}
+                  at: {type: string, format: date-time}
+                  time: {type: string, format: time}
+                  ip: {type: string, format: ipv4}
+                  ip6: {type: string, format: ipv6}
+                  host: {type: string, format: hostname}
+                  secret: {type: string, format: password, minLength: 15}
+                  short: {type: string, maxLength: 3}
+                  long: {type: string, minLength: 14}
+                  count: {type: integer, format: int32}
+                  ratio: {type: number, format: float}
+                  big: {type: number, format: double}
+                  more: {type: number, exclusiveMinimum: true, minimum: 4}
+                  less: {type: integer, maximum: 9}
+                  flag: {type: boolean}
+                  color: {type: string, enum: [red, green]}
+                  fixed: {type: string, default: fallback}
+                  nothing: {}
+                  tags: {type: array, items: {type: string}, minItems: 2}
+                  none: {type: array, maxItems: 0, items: {type: string}}
+                  tuple: {type: array, items: [{type: integer}, {type: boolean}]}
+                  map: {type: object, additionalProperties: {type: integer}}
+                  merged: {allOf: [{type: object, properties: {a: {type: string}}}, {properties: {b: {type: integer}}}]}
+                  either: {oneOf: [{type: integer}, {type: string}]}
+                  any: {anyOf: [{type: boolean}, {type: string}]}
+                  cond: {if: {type: string}, then: {minLength: 9}}
+                  nullable: {type: string, nullable: true}
+                  inferred: {properties: {x: {minimum: 3}}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/s'

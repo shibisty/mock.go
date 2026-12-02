@@ -1,0 +1,18 @@
+====test====
+A server URL using an undefined variable
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+servers:
+  - url: "https://{env}.example.com/{missing}"
+    variables:
+      env: {default: api}
+paths:
+  /a:
+    get:
+      responses:
+        "200": {description: ok}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/a?__server=https://api.example.com/x'

@@ -1,0 +1,3 @@
+msw v3.0.8 0f87d4695dbd90ca661b6f42c508acf846bf5f51
+@msw/url v0.1.3 23604c26ba040f71cf4c05443ca4df6d2f34354e
+recorded by scripts/fixtures/msw/export.sh

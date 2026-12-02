@@ -1,0 +1,6 @@
+google-gax 6.17.0, googleapis-common 9.3.1, gaxios 8.3.3, proto3-json-serializer 4.1.0, Node.js v22.23.5
+clients.jsonl recorded by scripts/fixtures/google/export.sh
+google-discovery-to-swagger 289cd4b (master), lodash 4.17.21, jsonpath 1.1.1, mime-db 1.48.0, Node.js v22.23.5 (ICU 78.3); Discovery documents of google-api-go-client v0.317.0
+discovery.jsonl, discovery-cases.jsonl recorded by scripts/fixtures/google/discovery.sh
+api-calls.jsonl recorded by scripts/fixtures/google/apis.sh: googleapis-common 9.3.1 against mock google
+signin.jsonl recorded by scripts/fixtures/google/signin.sh: google-auth-library 11.3.4 against mock google signin; openid-configuration.json: Google's, read 2026-12-02

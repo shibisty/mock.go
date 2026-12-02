@@ -1,0 +1,5 @@
+*.exe
+*.dll
+coverage.out
+gtr_modules/
+*.test

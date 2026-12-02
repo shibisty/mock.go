@@ -1,0 +1,3 @@
+@msw/data v1.1.9 edd8a0b98ae28389e387c258d691e9b4040d28ae
+mutative 1.3.0, zod 4.6.5, Node.js v22.23.5
+mutative.jsonl, collections.jsonl and sort.jsonl recorded by scripts/fixtures/data/export.sh

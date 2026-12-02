@@ -1,0 +1,14 @@
+====test====
+Preflight requests reach the document when CORS is off
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /c:
+    options:
+      responses:
+        "204": {description: none}
+====server====
+mock -p 4010 ${document} --cors=false
+====command====
+curl -s -i -X OPTIONS 'http://127.0.0.1:4010/c' -H 'Origin: https://a.com' -H 'Access-Control-Request-Method: PUT'

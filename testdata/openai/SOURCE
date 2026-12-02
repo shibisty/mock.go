@@ -1,0 +1,3 @@
+openai-python v3.62.2 d1cf8971c47a24dc5f9165f080cefa3326b479df (api_reference/openapi.transformed.yml, md5 48c270e8b363f3dac1f5593e4289538c)
+@stoplight/prism-cli 5.16.0, Python 3.13.18, Node.js v22.23.5
+exchanges.jsonl recorded by scripts/fixtures/openai/export.sh

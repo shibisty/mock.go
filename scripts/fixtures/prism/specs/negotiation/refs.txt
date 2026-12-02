@@ -1,0 +1,40 @@
+====test====
+Extended references, reference chains and circular schemas
+====spec====
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /tree:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Node"}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Node"}
+      responses:
+        "201": {$ref: "#/components/responses/Created"}
+components:
+  responses:
+    Created:
+      description: created
+      content: {application/json: {schema: {$ref: "#/components/schemas/Alias"}}}
+  schemas:
+    Alias: {$ref: "#/components/schemas/Leaf", description: an alias}
+    Leaf: {type: object, required: [name], properties: {name: {type: string, example: leaf}}}
+    Node:
+      type: object
+      required: [value]
+      properties:
+        value: {type: integer}
+        children: {type: array, items: {$ref: "#/components/schemas/Node"}}
+====server====
+mock -p 4010 ${document}
+====command====
+curl -s -i 'http://127.0.0.1:4010/tree' ; curl -s -i -X POST 'http://127.0.0.1:4010/tree' -H 'Content-Type: application/json' -d '{"value":1,"children":[{"value":"x","children":[{}]}]}'
