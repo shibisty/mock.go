@@ -617,8 +617,9 @@ func radix36(value float64) string {
 	if fraction >= delta {
 		buf = append(buf, '.')
 		for {
-			fraction *= radix
-			delta *= radix
+			// float64(...) rounds each product, so arm64 cannot fuse it into an FMA (V8 does not).
+			fraction = float64(fraction * radix)
+			delta = float64(delta * radix)
 			digit := int(fraction)
 			buf = append(buf, chars[digit])
 			fraction -= float64(digit)

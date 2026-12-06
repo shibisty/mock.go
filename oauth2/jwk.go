@@ -4,7 +4,9 @@ package oauth2
 // export as jose 6 does them (field order included).
 
 import (
+	"bytes"
 	"crypto"
+	"crypto/ecdh"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
@@ -239,6 +241,31 @@ func ecCurve(alg string) (elliptic.Curve, string) {
 	return elliptic.P256(), "P-256"
 }
 
+// ecdhCurve is the crypto/ecdh twin of a NIST curve from ecCurve.
+func ecdhCurve(curve elliptic.Curve) ecdh.Curve {
+	switch curve {
+	case elliptic.P384():
+		return ecdh.P384()
+	case elliptic.P521():
+		return ecdh.P521()
+	}
+	return ecdh.P256()
+}
+
+// ecPoint encodes (x, y) as an uncompressed SEC 1 point; false when a coordinate
+// is negative or longer than the curve's field.
+func ecPoint(curve elliptic.Curve, x, y *big.Int) ([]byte, bool) {
+	size := (curve.Params().BitSize + 7) / 8
+	if x == nil || y == nil || x.Sign() < 0 || y.Sign() < 0 || x.BitLen() > size*8 || y.BitLen() > size*8 {
+		return nil, false
+	}
+	b := make([]byte, 1+2*size)
+	b[0] = 4
+	x.FillBytes(b[1 : 1+size])
+	y.FillBytes(b[1+size:])
+	return b, true
+}
+
 // signer is an imported private key.
 type signer struct {
 	alg string
@@ -312,7 +339,11 @@ func importKey(o *Object, alg string) (*signer, error) {
 		}
 		x, okX := memberInt(o, "x")
 		y, okY := memberInt(o, "y")
-		if !okX || !okY || !curve.IsOnCurve(x, y) {
+		point, okP := ecPoint(curve, x, y)
+		if !okX || !okY || !okP {
+			return nil, invalid
+		}
+		if _, err := ecdhCurve(curve).NewPublicKey(point); err != nil { // on-curve check
 			return nil, invalid
 		}
 		if !o.Has("d") {
@@ -322,8 +353,8 @@ func importKey(o *Object, alg string) (*signer, error) {
 		if !okD || d.Sign() == 0 || d.Cmp(curve.Params().N) >= 0 {
 			return nil, invalid
 		}
-		px, py := curve.ScalarBaseMult(d.Bytes())
-		if px.Cmp(x) != 0 || py.Cmp(y) != 0 {
+		priv, err := ecdhCurve(curve).NewPrivateKey(d.FillBytes(make([]byte, (curve.Params().BitSize+7)/8)))
+		if err != nil || !bytes.Equal(priv.PublicKey().Bytes(), point) { // d·G must be (x, y)
 			return nil, invalid
 		}
 		return &signer{alg: alg, key: &ecdsa.PrivateKey{PublicKey: ecdsa.PublicKey{Curve: curve, X: x, Y: y}, D: d}}, nil

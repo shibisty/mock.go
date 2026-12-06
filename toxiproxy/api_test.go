@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -668,11 +669,12 @@ func TestCreateProxyPortConflict(t *testing.T) {
 			t.Fatal("Unable to create proxy:", err)
 		}
 
-		expected := "create: HTTP 500: listen tcp 127.0.0.1:3310: bind: address already in use"
+		// The OS wording after "bind:" differs (Windows: "Only one usage of each socket address...").
+		expected := "create: HTTP 500: listen tcp 127.0.0.1:3310: bind: "
 		_, err = client.CreateProxy("test", "localhost:3310", "localhost:20001")
 		if err == nil {
 			t.Error("Proxy did not result in conflict.")
-		} else if err.Error() != expected {
+		} else if !strings.HasPrefix(err.Error(), expected) {
 			t.Errorf("Expected error `%s',\n\tgot: `%s'", expected, err)
 		}
 

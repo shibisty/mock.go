@@ -402,7 +402,7 @@ func URLString(o *Obj) string {
 		if qs == "" {
 			ok = false
 			for _, m := range q.Members {
-				if m.Get("disabled") != true && jsonv.Truthy(m.Get("disabled")) == false {
+				if m.Get("disabled") != true && !jsonv.Truthy(m.Get("disabled")) {
 					ok = true
 					break
 				}

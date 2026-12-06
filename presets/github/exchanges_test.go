@@ -103,12 +103,6 @@ func TestFixturesServerExchanges(t *testing.T) {
 	t.Logf("%d of %d fixtures-server exchanges match", len(exchanges)-failed, len(exchanges))
 }
 
-func wantID(body string) string {
-	var v struct{ ID string }
-	_ = json.Unmarshal([]byte(body), &v)
-	return v.ID
-}
-
 func deref(s *string) string {
 	if s == nil {
 		return ""

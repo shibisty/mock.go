@@ -94,8 +94,6 @@ func convertAjvErrors(errs []ajv.Error, ctx validationContext, prefix string) []
 
 type deserializer func(name string, params *jsonv.Object, schema *jsonv.Object, explode bool) (any, error)
 
-var errDeserialize = errors.New("deserialize")
-
 func upperFirst(s string) string {
 	if s == "" {
 		return s
@@ -177,23 +175,6 @@ func schemaType(s *jsonv.Object) any {
 		return jsonv.Undefined{}
 	}
 	return s.Value("type")
-}
-
-func paramString(v any) (string, bool) {
-	switch x := v.(type) {
-	case string:
-		return x, true
-	case []any:
-		parts := make([]string, len(x))
-		for i, e := range x {
-			parts[i] = jsonv.ToString(e)
-		}
-		return strings.Join(parts, ","), true
-	}
-	if jsonv.IsUndefined(v) {
-		return "", false
-	}
-	return jsonv.ToString(v), true
 }
 
 func lastValue(v any) any {
@@ -464,15 +445,11 @@ var (
 
 // ---- path parameters (uri-template-lite's match) ----
 
-var templateExprRe = regexp.MustCompile(`\{([#&+./;?]?)((?:[-\w%.]+(\*|:\d+)?(?:,|$))+)\}`)
-
 // pathParams is new URI.Template(template).match(path).
 func pathParams(path, template string) *jsonv.Object {
 	type capture struct {
 		name     string
 		sep      string
-		explode  bool
-		maxLen   string
 		multiple bool
 	}
 	var caps []capture

@@ -1,3 +1,5 @@
+//lint:file-ignore U1000 vendored from upstream; kept as is
+
 package builder
 
 import (

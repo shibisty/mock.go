@@ -11,8 +11,6 @@ import (
 	"mock/internal/jsonv"
 )
 
-const cliName = "oauth2-mock-server"
-
 // CLIUsage is the help of the command.
 const CLIUsage = `Usage: oauth2-mock-server [options]
        oauth2-mock-server -a localhost -p 8080

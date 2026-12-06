@@ -13,15 +13,6 @@ import (
 	"testing"
 )
 
-func decodeJSON(t *testing.T, r *http.Response) any {
-	t.Helper()
-	var v any
-	if err := json.Unmarshal([]byte(readBody(t, r)), &v); err != nil {
-		t.Fatal(err)
-	}
-	return v
-}
-
 func TestMSWHTTPBasic(t *testing.T) {
 	n := defineTestNetwork(t, []Handler{
 		Get("https://example.com/users/:username", func(c *Context) *Response {

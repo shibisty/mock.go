@@ -52,7 +52,7 @@ func (c *ctx) numberType(value *jsonv.Object, _ []string) any {
 	hasMultiple := jsonv.Truthy(multipleOfV)
 	if hasMultiple {
 		if m := decimalsRe.FindStringSubmatch(jsonv.ToString(multipleOfV)); m != nil {
-			n := (g.mathRandom()*g.num2(0, 10) + 1) * multipleOf
+			n := (float64(g.mathRandom()*g.num2(0, 10)) + 1) * multipleOf
 			truncate := float64(len(m[2]))
 			if m[1] != "" {
 				truncate, _ = strconv.ParseFloat(m[1], 64)
@@ -258,7 +258,7 @@ func (c *ctx) arrayType(value *jsonv.Object, path []string) any {
 			if !jsonv.Truthy(maxItems) {
 				base = length
 			}
-			n = jsRound(base * op)
+			n = jsRound(float64(base * op)) // float64: no FMA with jsRound inlined on arm64
 		} else {
 			n = math.Abs(g.number(minItems, maxItems, jsonv.Undefined{}, jsonv.Undefined{}, false) * op)
 		}
@@ -430,7 +430,7 @@ func (c *ctx) objectType(value *jsonv.Object, path []string) any {
 	if optionalsProbability != nil {
 		op := num(optionalsProbability)
 		if fixedTrue {
-			neededExtras = jsRound((min - float64(len(required))) + op*(float64(len(allProperties))-min))
+			neededExtras = jsRound((min - float64(len(required))) + float64(op*(float64(len(allProperties))-min)))
 		} else {
 			neededExtras = g.num2(min-float64(len(required)), op*(float64(len(allProperties))-min))
 		}
@@ -486,8 +486,7 @@ func (c *ctx) objectType(value *jsonv.Object, path []string) any {
 		}
 	}
 
-	var skipped, missing []string
-	_ = missing
+	var skipped []string
 	for _, key := range pickedProps {
 		if p, ok := properties.Value(key).(*jsonv.Object); ok && p != nil {
 			if n, ok := jsonv.Stringify(p.Value("not")); ok && (n == "{}" || n == "true") {
@@ -537,8 +536,6 @@ func (c *ctx) objectType(value *jsonv.Object, path []string) any {
 					v = subschema
 				}
 				props.Set(name, v)
-			} else {
-				missing = append(missing, key)
 			}
 		}
 	}

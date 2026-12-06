@@ -167,7 +167,7 @@ func TestLatencyToxicCloseRace(t *testing.T) {
 		)
 		conn, err := net.Dial("tcp", proxy.Listen)
 		if err != nil {
-			t.Error("Unable to dial TCP server", err)
+			t.Fatal("Unable to dial TCP server", err)
 		}
 		conn.Write([]byte("hello"))
 		conn.Close()

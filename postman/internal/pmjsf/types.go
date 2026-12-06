@@ -305,9 +305,7 @@ var anyTypeShared = anyType()
 
 func stringList(v any) []string {
 	var out []string
-	for _, e := range jsrt.Keys(v) {
-		out = append(out, e)
-	}
+	out = append(out, jsrt.Keys(v)...)
 	return out
 }
 
@@ -435,8 +433,6 @@ func (g *Generator) objectType(value *jsonv.Object, path []string) any {
 			return g.traverseWith(wrapper, appendPath(path, "properties"), value)
 		}
 	}
-	var missing []string
-	_ = missing
 	for _, key := range propsList {
 		if jsrt.StrictEqual(additionalProperties, false) && reqIndex(key) != -1 {
 			props.Set(key, jsrt.Prop(properties, key))
@@ -473,8 +469,6 @@ func (g *Generator) objectType(value *jsonv.Object, path []string) any {
 					v = subschema
 				}
 				props.Set(name, v)
-			} else {
-				missing = append(missing, key)
 			}
 		}
 	}
@@ -659,8 +653,9 @@ func toRadix36(value float64) string {
 	if fraction >= delta {
 		buf = append(buf, '.')
 		for {
-			fraction *= radix
-			delta *= radix
+			// float64(...) rounds each product, so arm64 cannot fuse it into an FMA (V8 does not).
+			fraction = float64(fraction * radix)
+			delta = float64(delta * radix)
 			digit := int(fraction)
 			buf = append(buf, chars[digit])
 			fraction -= float64(digit)

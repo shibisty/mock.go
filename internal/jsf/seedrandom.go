@@ -62,7 +62,7 @@ func SeedRandom(seed string) func() float64 {
 			aj = mask & (aj + t)
 			s[ai] = s[aj]
 			s[aj] = t
-			r = r*width + float64(s[mask&(s[ai]+s[aj])])
+			r = float64(r*width) + float64(s[mask&(s[ai]+s[aj])]) // no FMA on arm64
 		}
 		return r
 	}

@@ -420,9 +420,7 @@ func BaseToJSON(o *Obj) *jsonv.Object {
 		}
 		switch x := v.(type) {
 		case *List:
-			if strings.HasSuffix(k, "s") {
-				k = k[:len(k)-1]
-			}
+			k = strings.TrimSuffix(k, "s")
 			out.Set(k, x.ToJSON())
 		case *Obj:
 			out.Set(k, x.ToJSON())

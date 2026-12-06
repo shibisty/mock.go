@@ -269,7 +269,6 @@ func retParse(source js.String) *retToken {
 		switch c {
 		case '\\':
 			if i >= l {
-				i++
 				jsrt.Throw("TypeError", "Cannot read properties of undefined (reading 'charCodeAt')")
 			}
 			c = str[i]

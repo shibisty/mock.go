@@ -145,7 +145,7 @@ func yamlInteger(v string) float64 {
 	var f float64
 	for _, c := range v {
 		d, _ := strconv.ParseUint(string(c), base, 8)
-		f = f*float64(base) + float64(d)
+		f = float64(f*float64(base)) + float64(d) // no FMA on arm64
 	}
 	return sign * f
 }

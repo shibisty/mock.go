@@ -78,10 +78,6 @@ func zBool() *zschema {
 	}}
 }
 
-func zAny() *zschema {
-	return &zschema{parse: func(v any, _ []any, _ *[]Issue) any { return v }}
-}
-
 func zf(name string, s *zschema) zfield { return zfield{name, s} }
 
 func zObject(fields ...zfield) *zschema {
@@ -291,50 +287,6 @@ func graphEqual(a, b any, seen map[[2]any]bool) bool {
 	return jsonv.Equal(a, b)
 }
 
-// toEqual is Vitest's toEqual: deep equality that ignores undefined properties.
-func toEqual(a, b any) bool {
-	switch x := a.(type) {
-	case *Object:
-		y, ok := b.(*Object)
-		if !ok {
-			return false
-		}
-		keys := map[string]bool{}
-		for _, k := range x.Keys() {
-			keys[k] = true
-		}
-		for _, k := range y.Keys() {
-			keys[k] = true
-		}
-		for k := range keys {
-			xv, _ := x.Get(k)
-			yv, _ := y.Get(k)
-			if xv == nil && !x.Has(k) {
-				xv = undefined
-			}
-			if yv == nil && !y.Has(k) {
-				yv = undefined
-			}
-			if !toEqual(xv, yv) {
-				return false
-			}
-		}
-		return true
-	case []any:
-		y, ok := b.([]any)
-		if !ok || len(x) != len(y) {
-			return false
-		}
-		for i := range x {
-			if !toEqual(x[i], y[i]) {
-				return false
-			}
-		}
-		return true
-	}
-	return jsonv.Equal(a, b)
-}
-
 func show(v any) string {
 	if isUndefined(v) {
 		return "undefined"
@@ -464,5 +416,3 @@ func num(v any) float64 {
 	f, _ := v.(float64)
 	return f
 }
-
-func eachRecord(fn func(r *Record) bool) func(*Record) bool { return fn }

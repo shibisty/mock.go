@@ -392,7 +392,7 @@ func parseYAMLInt(data string) float64 {
 		f := 0.0
 		for _, c := range s {
 			d, _ := strconv.ParseInt(string(c), base, 8)
-			f = f*float64(base) + float64(d)
+			f = float64(f*float64(base)) + float64(d) // no FMA on arm64
 		}
 		return f
 	}

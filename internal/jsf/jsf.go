@@ -274,7 +274,7 @@ func shuffle[T any](g *Generator, list []T) []T {
 }
 
 func (g *Generator) getRandom(min, max float64) float64 {
-	return g.random()*(max-min) + min
+	return float64(g.random()*(max-min)) + min // no FMA on arm64
 }
 
 // number is random.number(min, max, defMin, defMax, hasPrecision); undefined arguments

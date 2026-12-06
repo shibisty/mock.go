@@ -13,7 +13,7 @@ type Quux struct {
 }
 
 type X struct {
-	private int
+	private int //lint:ignore U1000 an unexported field the tests expect to be skipped
 	Quux
 	Foo string `json:"foo"`
 	Bar string `json:"bar,omitempty"`

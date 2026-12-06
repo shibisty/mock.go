@@ -113,7 +113,8 @@ func TestCLI(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- CLI(ctx, []string{"-http-addr", "127.0.0.1:0"}, &out, io.Discard) }()
 	var addr string
-	for i := 0; i < 500 && addr == ""; i++ {
+	// up to 60s: loading the spec is slow under -race on Go 1.22
+	for i := 0; i < 3000 && addr == ""; i++ {
 		time.Sleep(20 * time.Millisecond)
 		if _, rest, ok := strings.Cut(out.String(), "Listening for HTTP at address: "); ok {
 			addr, _, _ = strings.Cut(rest, "\n")

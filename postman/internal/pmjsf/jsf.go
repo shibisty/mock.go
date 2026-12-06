@@ -107,7 +107,7 @@ func (g *Generator) shuffle(list []string) []string {
 	return cp
 }
 
-func (g *Generator) getRandom(min, max float64) float64 { return g.Random()*(max-min) + min }
+func (g *Generator) getRandom(min, max float64) float64 { return float64(g.Random()*(max-min)) + min } // no FMA on arm64
 
 // number is random.number(min, max, defMin, defMax, hasPrecision); NaN stands for undefined.
 func (g *Generator) number(min, max, defMin, defMax float64, hasPrecision bool) float64 {
