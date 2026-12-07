@@ -10,6 +10,11 @@ import (
 	"mock/toxiproxy/toxics"
 )
 
+// idle ends a read loop: no chunk for this long means the slicer is done. The
+// 10µs delays between chunks round up to a timer tick (~15.6ms on Windows),
+// so it must be well above one tick.
+const idle = 200 * time.Millisecond
+
 func TestSlicerToxic(t *testing.T) {
 	data := []byte(strings.Repeat("hello world ", 40000)) // 480 kb
 	slicer := &toxics.SlicerToxic{AverageSize: 1024, SizeVariation: 512, Delay: 10}
@@ -44,7 +49,7 @@ func TestSlicerToxic(t *testing.T) {
 		case c := <-output:
 			reads++
 			buf = append(buf, c.Data...)
-		case <-time.After(10 * time.Millisecond):
+		case <-time.After(idle):
 			timeout = true
 		}
 	}
@@ -92,7 +97,7 @@ func TestSlicerToxicZeroSizeVariation(t *testing.T) {
 		case c := <-output:
 			reads++
 			buf = append(buf, c.Data...)
-		case <-time.After(10 * time.Millisecond):
+		case <-time.After(idle):
 			timeout = true
 		}
 	}

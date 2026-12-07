@@ -6,6 +6,7 @@ import (
 	"context"
 	"io"
 	"net"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,6 +18,9 @@ import (
 )
 
 func AssertDeltaTime(t *testing.T, message string, actual, expected, delta time.Duration) {
+	if runtime.GOOS == "windows" {
+		delta += 20 * time.Millisecond // the Windows timer ticks every ~15.6ms
+	}
 	diff := actual - expected
 	if diff < 0 {
 		diff *= -1

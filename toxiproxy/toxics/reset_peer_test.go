@@ -2,9 +2,9 @@ package toxics_test
 
 import (
 	"bufio"
+	"errors"
 	"io"
 	"net"
-	"os"
 	"syscall"
 	"testing"
 	"time"
@@ -53,21 +53,26 @@ func checkConnectionState(t *testing.T, listenAddress string) {
 	tmp := make([]byte, 1000)
 	_, err = conn.Read(tmp)
 	defer conn.Close()
-	if opErr, ok := err.(*net.OpError); ok {
-		syscallErr, _ := opErr.Err.(*os.SyscallError)
-		if syscallErr.Err != syscall.ECONNRESET {
-			t.Error("Expected: connection reset by peer. Got:", err)
-		}
-	} else {
+	if !isConnReset(err) {
 		t.Error(
 			"Expected: connection reset by peer. Got:",
 			err, "conn:", conn.RemoteAddr(), conn.LocalAddr(),
 		)
 	}
+	// After a reset Unix reports EOF; Windows keeps reporting the reset.
 	_, err = conn.Read(tmp)
-	if err != io.EOF {
-		t.Error("expected EOF from closed connection")
+	if err != io.EOF && !isConnReset(err) {
+		t.Error("expected EOF from closed connection, got", err)
 	}
+}
+
+// wsaeconnreset is WSAECONNRESET: Windows reports a reset with it, not with
+// syscall.ECONNRESET (which there is an invented errno).
+const wsaeconnreset = syscall.Errno(10054)
+
+func isConnReset(err error) bool {
+	var errno syscall.Errno
+	return errors.As(err, &errno) && (errno == syscall.ECONNRESET || errno == wsaeconnreset)
 }
 
 func resetTCPHelper(t *testing.T, toxicJSON io.Reader) {
