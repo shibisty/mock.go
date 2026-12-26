@@ -123,6 +123,10 @@ Ported code, by origin:
   License 2.0 (same terms as Prism above): its api_reference/openapi.transformed.yml,
   gzipped in presets/openai/openapi.yml.gz; its tests are only run by
   scripts/fixtures/openai to record testdata/openai/exchanges.jsonl.
+- ClickGuard Website API (https://clickguardforyou.com) — its OpenAPI document as the API
+  publishes it at /api/public/v1/openapi.json (Website API 1.9.0), gzipped in
+  presets/clickguard/openapi.json.gz; the behaviour follows its guide at
+  /api/public/v1/docs. No license is stated with the document.
 - @octokit/fixtures (https://github.com/octokit/fixtures) — Copyright (c) 2017 Gregor
   Martynus, MIT (text in presets/github/LICENSE.octokit-fixtures): its scenarios, in
   presets/github/scenarios. @octokit/fixtures-server

@@ -33,9 +33,10 @@ A seed makes generated answers repeat from run to run.
 |---|---|
 | `mock serve <document>` | an OpenAPI 2.0/3.x document or a Postman collection, as `prism mock` |
 | `mock postman <collection>` | a Postman collection's saved examples, as a Postman mock server |
-| `mock convert <document>` | an OpenAPI/Swagger document or a preset (`openai`, `stripe`, `google:<api>`) converted to a Postman collection |
+| `mock convert <document>` | an OpenAPI/Swagger document or a preset (`openai`, `clickguard`, `stripe`, `google:<api>`) converted to a Postman collection |
 | `mock stripe` | the Stripe API (stripe-mock's options) |
 | `mock openai` | the OpenAI API (`prism mock`'s options) |
+| `mock clickguard` | the ClickGuard Website API: leads, cases, people, photos, booking (`prism mock`'s options, `--signing-secret`, `--rate-limits`, …) |
 | `mock github` | GitHub's recorded scenarios (octokit-fixtures-server's options) |
 | `mock google <api>` | a Google API (`gmail:v1`, `drive:v3`, …) or `signin` |
 | `mock oauth2` | an OAuth 2.0 / OpenID Connect server (oauth2-mock-server's options) |
@@ -332,7 +333,7 @@ requests can cost more than 1 (`Options.Cost`, e.g. tokens or GitHub's points), 
 ## Presets
 
 Each preset is its own package (`mock/presets/stripe`, `.../openai`, `.../github`,
-`.../google`); a binary carries only the specifications of the presets it imports.
+`.../google`, `.../clickguard`); a binary carries only the specifications of the presets it imports.
 
 | Preset | Source | Checked against |
 |---|---|---|
@@ -341,6 +342,7 @@ Each preset is its own package (`mock/presets/stripe`, `.../openai`, `.../github
 | GitHub | @octokit/fixtures 23.1.1 and @octokit/fixtures-server 8.1.7 (port) | 110 recorded fixtures-server exchanges |
 | Google APIs | Discovery documents (google-api-go-client v0.317.0) on the Prism engine | googleapis-common calling all 336 methods |
 | Google sign-in | Google's openid-configuration and documentation | google-auth-library 11.3.4's flows |
+| ClickGuard | the API's own document (Website API 1.9.0) on the Prism engine, with the behaviour of its guide | the guide's rules; every answer of its own valid against the document |
 
 ### Stripe
 
@@ -393,6 +395,35 @@ OpenAI's SDKs are now tested against Steady, Stainless's mock server, rather tha
 110 of those 8,842 tests expect Steady's behaviour and fail against both. There are no
 streamed (SSE) answers, as in Prism; the specification loads in a few seconds, once per
 process.
+
+### ClickGuard
+
+`mock/presets/clickguard` is the [ClickGuard](https://clickguardforyou.com) Website API:
+the document the API publishes (`/api/public/v1/openapi.json`, Website API 1.9.0) on the
+Prism engine, with what its [guide](https://clickguardforyou.com/api/public/v1/docs)
+describes on top.
+
+```go
+m, _ := clickguard.New(clickguard.Options{SigningSecret: "tbs_test"}) // an http.Handler
+srv := mock.NewServer(clickguard.Handlers(m)...)                       // or intercept https://clickguardforyou.com
+```
+
+```sh
+mock clickguard -p 4010 --signing-secret tbs_test --rate-limits
+```
+
+| Part | Behaviour |
+|---|---|
+| Keys | `Bearer tbk_…` (site key) sends leads, books and reads; `tbc_…` (read key) only reads; anything else is 401 `invalid_key`. `--site-key`/`--read-key` pin the accepted keys |
+| Leads | the three ways in (site key, `/lead/{site_id}` with `X-Webhook-Signature` — HMAC-SHA256, hex or base64, with or without `sha256=` — and `/lead/u/tbu_…`); 401 `invalid_site`, `signature_not_configured`, `signature_required`, `bad_signature`; 415 `json_required`; 413 `body_too_large` (64 KB); 422 `invalid_json`, `invalid_lead` field by field; `submission_id` retries (`duplicate: true`); test deliveries; warnings; wrapped bodies and other field names |
+| Booking | with state: `/booking/options` from tomorrow in the company's timezone; `POST /bookings` holds the window (409 `slot_taken` with the nearest open windows), 422 `invalid_booking`, `unknown_zip`, `unknown_window`, `date_not_bookable`, 404 for an unknown person, `test: true`, retries, `backup_unavailable`; `GET /bookings/{id}`; cancel (409 `already_confirmed`). `Confirm` and `Decline` play the team |
+| Photos and videos | real files: a JPEG 1600 px wide (640 with `size=thumb`), an MP4 (H.264 + AAC) with range requests (206, 416) |
+| Parameters | a malformed one answers FastAPI's 422 `{"detail": [...]}`, as the guide says |
+| Limits | with `RateLimits`: 120 reads, 60 leads, 30 bookings a minute; 429 `rate_limited` with `Retry-After` |
+
+Cases, people, availability and matches are the document's examples (or generated with
+`-d`), as `prism mock` gives them. The document's `MatchResult` example lacks the people's
+required `photo`, so `/match` answers carry a response violation in `sl-violations`.
 
 ### GitHub
 

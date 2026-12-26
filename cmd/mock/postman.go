@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"mock/postman"
+	"mock/presets/clickguard"
 	"mock/presets/google"
 	"mock/presets/openai"
 	"mock/presets/stripe"
@@ -131,8 +132,8 @@ func convertCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	fs.StringVar(&o.Seed, "seed", "", "seed for generated values and IDs, so the collection repeats from run to run")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: mock convert [options] <document>")
-		fmt.Fprintln(stderr, "  <document> is an OpenAPI 3.x or Swagger 2.0 file or URL, or a preset: openai, stripe,")
-		fmt.Fprintln(stderr, "  stripe:beta, google:<api> ("+strings.Join(google.APIs(), ", ")+")")
+		fmt.Fprintln(stderr, "  <document> is an OpenAPI 3.x or Swagger 2.0 file or URL, or a preset: openai, clickguard,")
+		fmt.Fprintln(stderr, "  stripe, stripe:beta, google:<api> ("+strings.Join(google.APIs(), ", ")+")")
 		fs.PrintDefaults()
 	}
 	positional, err := parseInterspersed(fs, args)
@@ -167,6 +168,8 @@ func presetDocument(ctx context.Context, src string) ([]byte, error) {
 	switch {
 	case src == "openai":
 		return openai.Spec(), nil
+	case src == "clickguard":
+		return clickguard.Spec(), nil
 	case src == "stripe":
 		return stripe.Spec(false), nil
 	case src == "stripe:beta":

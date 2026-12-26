@@ -258,6 +258,48 @@ func TestOpenAICommand(t *testing.T) {
 	}
 }
 
+func TestClickGuardCommand(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	var out syncBuffer
+	done := make(chan error, 1)
+	go func() {
+		done <- run(ctx, []string{"clickguard", "-p", "0", "--signing-secret", "tbs_x", "--site-key", "tbk_mine", "--rate-limits"}, &out, io.Discard)
+	}()
+	var base string
+	for deadline := time.Now().Add(2 * time.Minute); base == "" && time.Now().Before(deadline); {
+		time.Sleep(20 * time.Millisecond)
+		if _, rest, ok := strings.Cut(out.String(), "mock is listening on "); ok {
+			base, _, _ = strings.Cut(rest, "\n")
+		}
+	}
+	if base == "" {
+		t.Fatal(out.String())
+	}
+	if !strings.Contains(out.String(), "/api/public/v1/bookings/{booking_id}/cancel") {
+		t.Error(out.String())
+	}
+	for key, want := range map[string]int{"tbk_mine": 200, "tbk_other": 401} {
+		req, _ := http.NewRequest("GET", base+"/api/public/v1/booking/options", nil)
+		req.Header.Set("Authorization", "Bearer "+key)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != want {
+			t.Error(key, resp.StatusCode)
+		}
+	}
+	cancel()
+	<-done
+	if err := run(context.Background(), []string{"clickguard", "doc.yaml"}, io.Discard, io.Discard); err == nil {
+		t.Error("document")
+	}
+	if err := run(context.Background(), []string{"clickguard", "--nope"}, io.Discard, io.Discard); err == nil {
+		t.Error("flag")
+	}
+}
+
 func TestGitHubCommand(t *testing.T) {
 	if err := run(context.Background(), []string{"github", "--nope"}, io.Discard, io.Discard); err == nil {
 		t.Error("flag")

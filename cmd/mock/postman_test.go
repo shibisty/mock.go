@@ -88,7 +88,7 @@ func TestConvertPresets(t *testing.T) {
 			t.Fatal(src, err)
 		}
 	}
-	for _, src := range []string{"openai", "stripe", "stripe:beta"} {
+	for _, src := range []string{"openai", "clickguard", "stripe", "stripe:beta"} {
 		if doc, err := presetDocument(context.Background(), src); err != nil || len(doc) < 1000 {
 			t.Fatal(src, err)
 		}

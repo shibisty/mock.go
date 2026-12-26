@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `mock/presets/clickguard`: the ClickGuard Website API (clickguardforyou.com) — its own
+  OpenAPI document (Website API 1.9.0) on the Prism engine, with the behaviour of its
+  guide: site and read keys; leads by key, signed webhook (HMAC-SHA256) and webhook link,
+  with their errors, retries by `submission_id`, test deliveries, warnings and wrapped
+  bodies; online booking with state (`slot_taken` with alternatives, the 422 errors,
+  cancel, `Confirm`/`Decline` for the team's part); real JPEG photos and an MP4 with range
+  requests; FastAPI's 422 `{"detail": [...]}` for malformed parameters; the documented
+  rate limits as an option. `mock clickguard` and `mock convert clickguard`.
+
+### Fixed
+
+- arm64: floating-point results identical to V8's (no fused multiply-add in
+  `internal/jsf`, `postman/internal/pmjsf` and number parsing), so recorded fixtures match
+  on macOS.
+- Tests on Windows (toxiproxy) and on Go 1.22 (stripe timeouts); staticcheck findings.
+
 ## 0.2.0 — 2026-12-02
 
 ### Added

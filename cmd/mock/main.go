@@ -25,6 +25,7 @@ import (
 	"mock/internal/zerolog"
 	"mock/oauth2"
 	"mock/openapi"
+	"mock/presets/clickguard"
 	"mock/presets/github"
 	"mock/presets/google"
 	"mock/presets/openai"
@@ -53,6 +54,8 @@ Commands:
   toxiproxy [options] run a Toxiproxy server: TCP proxies with network failures
   stripe [options]   mock the Stripe API (stripe-mock's options)
   openai [options]   mock the OpenAI API (prism mock's options)
+  clickguard [options]  mock the ClickGuard Website API: leads, cases, people, photos and
+                     booking (prism mock's options, --signing-secret, --rate-limits ...)
   github [options]   serve the @octokit/fixtures scenarios (octokit-fixtures-server)
   google [options] <api>  mock a Google API: gmail:v1, drive:v3, youtube:v3 ... (prism mock's
                      options), or Google sign-in: signin
@@ -75,6 +78,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return convertCommand(ctx, args[1:], stdout, stderr)
 	case "openai":
 		return openaiCommand(ctx, args[1:], stdout, stderr)
+	case "clickguard":
+		return clickguardCommand(ctx, args[1:], stdout, stderr)
 	case "google":
 		return googleCommand(ctx, args[1:], stdout, stderr)
 	case "github":
@@ -121,11 +126,15 @@ func parseServe(args []string, stderr io.Writer) (*serveFlags, string, error) {
 	return f, docs[0], nil
 }
 
-// parseMockFlags parses prism mock's options and returns the positional arguments.
-func parseMockFlags(name, usage string, args []string, stderr io.Writer) (*serveFlags, []string, error) {
+// parseMockFlags parses prism mock's options (and those extra adds) and returns the
+// positional arguments.
+func parseMockFlags(name, usage string, args []string, stderr io.Writer, extra ...func(*flag.FlagSet)) (*serveFlags, []string, error) {
 	f := &serveFlags{}
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	for _, add := range extra {
+		add(fs)
+	}
 	fs.IntVar(&f.port, "port", 4010, "port the server listens on")
 	fs.IntVar(&f.port, "p", 4010, "shorthand for --port")
 	fs.StringVar(&f.host, "host", "127.0.0.1", "host the server listens on")
@@ -241,6 +250,38 @@ func openaiCommand(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return err
 	}
 	return runMock(ctx, f, m, logf)
+}
+
+// clickguardCommand is `mock clickguard`: the ClickGuard preset with prism mock's options
+// and its own.
+func clickguardCommand(ctx context.Context, args []string, stdout, stderr io.Writer) error {
+	var o clickguard.Options
+	f, rest, err := parseMockFlags("clickguard", "mock clickguard [options]", args, stderr, func(fs *flag.FlagSet) {
+		fs.StringVar(&o.SigningSecret, "signing-secret", "", "the website's tbs_… secret for X-Webhook-Signature (empty: signature_not_configured)")
+		fs.StringVar(&o.SiteKey, "site-key", "", "the only site key accepted (default: any tbk_… key)")
+		fs.StringVar(&o.ReadKey, "read-key", "", "the only read key accepted (default: any tbc_… key)")
+		fs.IntVar(&o.SiteID, "site-id", 0, "the only website number of the signed webhook (default: any)")
+		fs.StringVar(&o.LinkToken, "link-token", "", "the only webhook link token accepted (default: any tbu_… token)")
+		fs.BoolVar(&o.RateLimits, "rate-limits", false, "enforce 120 reads, 60 leads and 30 bookings a minute")
+	})
+	if err != nil {
+		return err
+	}
+	if len(rest) != 0 {
+		return errors.New("clickguard takes no document")
+	}
+	logf := func(format string, a ...any) {
+		if f.verboseLevel != "silent" {
+			fmt.Fprintf(stdout, format+"\n", a...)
+		}
+	}
+	logf("[CLI] awaiting  Starting mock…")
+	o.Prism = f.options()
+	m, err := clickguard.New(o)
+	if err != nil {
+		return err
+	}
+	return runHandler(ctx, f, m, m.Operations(), "", logf)
 }
 
 // googleCommand is `mock google <api>`: one API of the Google preset with prism mock's
