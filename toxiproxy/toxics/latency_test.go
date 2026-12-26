@@ -170,6 +170,12 @@ func TestLatencyToxicCloseRace(t *testing.T) {
 			ToxicToJson(t, "", "latency", "upstream", &toxics.LatencyToxic{Latency: 10}),
 		)
 		conn, err := net.Dial("tcp", proxy.Listen)
+		// Windows refuses a connection now and then while the listener's backlog is
+		// full of the ones just closed: try again a few times.
+		for retry := 0; err != nil && runtime.GOOS == "windows" && retry < 20; retry++ {
+			time.Sleep(10 * time.Millisecond)
+			conn, err = net.Dial("tcp", proxy.Listen)
+		}
 		if err != nil {
 			t.Fatal("Unable to dial TCP server", err)
 		}

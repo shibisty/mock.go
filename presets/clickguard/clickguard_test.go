@@ -502,7 +502,7 @@ func TestBooking(t *testing.T) {
 	if rec, out := do(m, call{"POST", "/api/public/v1/bookings/" + id + "/cancel", "", site}); rec.Code != 409 || out["error"] != "already_confirmed" {
 		t.Errorf("%d %v", rec.Code, out)
 	}
-	rec, out = book(m, `{"name":"Ann","phone":"1","zip":"95816","date":"2027-01-02","window":"08:00","worker":"`+anna+`"}`)
+	_, out = book(m, `{"name":"Ann","phone":"1","zip":"95816","date":"2027-01-02","window":"08:00","worker":"`+anna+`"}`)
 	id2 := out["booking"].(map[string]any)["id"].(string)
 	if rec, out := do(m, call{"POST", "/api/public/v1/bookings/" + id2 + "/cancel", "", site}); rec.Code != 200 || out["booking"].(map[string]any)["status"] != "cancelled" {
 		t.Errorf("%d %v", rec.Code, out)

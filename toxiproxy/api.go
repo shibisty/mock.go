@@ -235,6 +235,7 @@ func (server *ApiServer) PopulateConfig(filename string) {
 		logger.Err(err).Str("config", filename).Msg("Error reading config file")
 		return
 	}
+	defer file.Close() // Windows keeps an open file from being removed
 
 	proxies, err := server.Collection.PopulateJson(server, file)
 	if err != nil {
